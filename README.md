@@ -2,7 +2,19 @@
 
 Lumera estimates **30-day unplanned readmission risk** at discharge and helps a district hospital decide whom to contact when it has **50 weekly outreach slots, two nurses, and one pharmacist**. Staff can inspect the factors behind a score, export the Monday call list, and review proposed actions. The prototype uses the organizers’ synthetic data and requires clinician review.
 
-**For evaluators:** [Run locally](#run-locally) · [Rehearse the demo](#demo) · [Inspect the evidence](#results-and-evidence) · [Open the official predictions](submission/H3_predictions.csv)
+[Results](#results-and-evidence) · [Monday call list](FULL_CODE/reports/monday_morning_call_list_2025-11-24.pdf) · [Predictions](submission/H3_predictions.csv) · [Run locally](#run-locally) · [Demo](#demo) · [Tests](#tests) · [AI use and licenses](FULL_CODE/docs/AI_USAGE_AND_ORIGINALITY.md)
+
+## From discharge to a nurse’s worklist
+
+Open the [ranked CSV for the week of 24 November 2025](FULL_CODE/reports/monday_morning_call_list_2025-11-24.csv). The first row shows what the score means in practice.
+
+| Decision | Evidence for synthetic encounter `IPD-6DJK3MO2` |
+| --- | --- |
+| Why contact this patient? | Estimated risk **74.53%**. The record shows discharge against medical advice, six prior admissions in 12 months and seven medications. Follow-up status is unknown. |
+| What happens next? | Nurse-1 receives a clinician escalation marked **Pending clinician review**. The CSV separates recorded facts from model contributions so staff can check the explanation. |
+| What happens when capacity runs out? | Of 210 encounters, 206 unique patients remained after deduplication. The team selected 50. Nurses received 29 assignments and the pharmacist received 15. **Six pharmacy cases were deferred** when the pharmacist reached capacity. |
+
+The [weekly report](FULL_CODE/reports/phase3_cds_summary.json) records these counts under `sample_week_call_list_summary`. Selection does not establish that a call took place.
 
 ## Results and evidence
 
@@ -13,7 +25,9 @@ Lumera estimates **30-day unplanned readmission risk** at discharge and helps a 
 | Weekly Recall@50 | 0.4671 | **0.5328** |
 | Expected calibration error, lower is better | 0.0172 | **0.0112** |
 
-These are historical validation results. Hidden-test performance is unknown. The shipped CSV contains 5,486 predictions, one per organizer test stay. The release preflight reproduced all 5,486 scores exactly using the frozen model. [Validation report](FULL_CODE/reports/phase2_final_evaluation_and_production.json) · [Frozen CSV preflight](FULL_CODE/reports/phase6_submission_preflight.json)
+At the same 50-slot limit, weekly Recall@50 improved by **6.57 percentage points** on historical validation. In the [validation report](FULL_CODE/reports/phase2_final_evaluation_and_production.json), compare `baseline_logreg` and `selected_v1_1_0_first_stay_oof_platt` under `primary_26w_first_stay_evaluation`. Hidden-test performance is unknown.
+
+The [official CSV](submission/H3_predictions.csv) contains 5,486 predictions, one per organizer test stay. The [release preflight](FULL_CODE/reports/phase6_submission_preflight.json) reproduced all 5,486 scores exactly using the frozen model.
 
 | HC-03 requirement | Evidence |
 | --- | --- |
@@ -89,6 +103,8 @@ The age audit found the lowest allocation recall among patients under 40. In a *
 
 Lumera is a synthetic-data decision-support prototype. It is unsuitable for diagnosis, prescribing, and emergency triage. The background trainer uses confirmed outcomes after the 30-day window and saves a candidate model for evaluation. Staff predictions use the frozen production model. [Model card and limits](FULL_CODE/docs/FINAL_MODEL_CARD.md)
 
+**How many readmissions might outreach avert?** The [26-week moderate scenario](FULL_CODE/reports/phase3_cds_summary.json) sums predicted risk across the selected patients to 388.426 expected events. Assuming 75% successful contact and an 18% relative reduction among those reached gives `388.426 × 0.75 × 0.18 ≈ 52.4` potentially averted readmissions. The estimate depends on both assumptions. The synthetic data cannot establish a treatment effect.
+
 ## Architecture and disclosures
 
 | Component | Where to inspect |
@@ -98,7 +114,26 @@ Lumera is a synthetic-data decision-support prototype. It is unsuitable for diag
 | Inference, call allocation, explanation, and audit logic | [Core Python package](FULL_CODE/src/h3_readmission/) |
 | Optional Android patient app and recovery scenarios | [Patient app](FULL_CODE/patient_app/) · [Recovery service](FULL_CODE/src/h3_readmission/wearables/) |
 
-Staff operations are role-checked on the server. Patient tokens are scoped to a single enrollment. The local guide answers from curated Lumera documentation. Optional Groq text generation is disabled when its key is unset. [AI usage, external data disclosure and licenses](FULL_CODE/docs/AI_USAGE_AND_ORIGINALITY.md) · [Documentation index](FULL_CODE/docs/README.md)
+The server checks staff permissions and scopes each patient token to a single enrollment. The local guide answers from curated [Lumera documentation](FULL_CODE/docs/README.md).
+
+OpenAI Codex and Anthropic Claude assisted development and review. CatBoost computes risk locally. Optional Groq text generation is disabled without a key and cannot change a score, rank or approval. See the [AI disclosure and third-party notices](FULL_CODE/docs/AI_USAGE_AND_ORIGINALITY.md) for the roles of each tool, external data flows and attribution.
+
+## Tests
+
+Run these commands from the repository root after steps 1–3 of [local setup](#run-locally). The full Python suite uses the organizer pack and production model. For a quick check with only the installed dependencies, run the first three commands.
+
+```powershell
+$env:PYTHONPATH = 'FULL_CODE/src'
+.\.venv\Scripts\python.exe -m pytest -q FULL_CODE/tests/test_call_list_print.py
+npm --prefix FULL_CODE/frontend test
+.\.venv\Scripts\python.exe -m pytest -q FULL_CODE/tests
+```
+
+| What to verify | Where to read the assertions |
+| --- | --- |
+| Time separation, patient overlap, calibration and model reload | [Model validation tests](FULL_CODE/tests/test_phase2.py) |
+| Staff limits, SHAP explanations, approved worklist protection, permissions and subgroup recall | [Workflow regression tests](FULL_CODE/tests/test_phase6.py) |
+| Printable risk explanations and the staff interface | [Call-list formatting](FULL_CODE/tests/test_call_list_print.py) · [Frontend tests](FULL_CODE/frontend/src/App.test.tsx) |
 
 ## Verification and submission
 
@@ -113,4 +148,4 @@ node FULL_CODE/frontend/e2e_evaluation.mjs
 
 The rehearsal writes synthetic records and changes staff availability in its evaluation database. Use the [test suite](FULL_CODE/tests/) and [submission preflight](FULL_CODE/scripts/submission_preflight.py) for additional checks.
 
-The source archive contains this README, `.gitignore`, `FULL_CODE/`, and the [committed prediction CSV](submission/H3_predictions.csv). It excludes the organizer pack, trained model files, runtime databases, build output, and secrets. Use the organizer’s `<official-team-ID>_H3.zip` filename at submission.
+The source archive contains this README, `.gitignore`, `FULL_CODE/`, and the [committed prediction CSV](submission/H3_predictions.csv). It excludes the organizer pack, trained model files, runtime databases, build output, and secrets.

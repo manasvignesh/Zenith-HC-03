@@ -16,6 +16,9 @@ export const FairnessPage: React.FC = () => {
   const hold = fairQ.data.labeled_holdout_evaluation;
   const sub = hold.subgroups_cal?.[dim] || {};
   const pol = hold.policy_comparison || {};
+  const policy = hold.policy_summary || {};
+  const official = policy.unconstrained_top50;
+  const floor8 = policy.floor8_u40;
   const testDimKey = dim === "age_band" ? "age" : dim;
   const testGroups = fairQ.data.unlabeled_test_demographic_and_prediction_summary?.groups?.[testDimKey] || [];
 
@@ -83,8 +86,13 @@ export const FairnessPage: React.FC = () => {
       {dim === "age_band" && (
         <div className="panel" style={{ marginBottom: 14 }}>
           <div className="panel-header">
-            <h2 className="panel-title">Simulated Allocation Policy Comparison (5-Slot &lt;40 Floor vs Official Top-50)</h2>
+            <h2 className="panel-title">Simulated Allocation Policy Comparison (Reserved &lt;40 Slots vs Official Top-50)</h2>
           </div>
+          {official && floor8 && (
+            <p className="panel-sub">
+              Reserving 8 weekly slots for patients under 40 reached {floor8.total_unplanned_readmissions_reached} of the cohort&apos;s unplanned readmissions, compared with {official.total_unplanned_readmissions_reached} for the official top 50. Under-40 recall changed from {(official.u40_recall50 * 100).toFixed(1)}% to {(floor8.u40_recall50 * 100).toFixed(1)}%. This is a retrospective simulation and is not applied to the live call list.
+            </p>
+          )}
           <div className="table-wrap">
             <table className="clinical">
               <thead>
@@ -92,8 +100,10 @@ export const FairnessPage: React.FC = () => {
                   <th>Age Band</th>
                   <th>Official Recall@50</th>
                   <th>5-Slot Floor Recall@50</th>
+                  <th>8-Slot Floor Recall@50</th>
                   <th>Official Share</th>
                   <th>5-Slot Floor Share</th>
+                  <th>8-Slot Floor Share</th>
                 </tr>
               </thead>
               <tbody>
@@ -102,8 +112,10 @@ export const FairnessPage: React.FC = () => {
                     <td><strong>{b}</strong></td>
                     <td className="mono">{(r.official_recall50 * 100).toFixed(1)}%</td>
                     <td className="mono">{(r.floor5_u40_recall50 * 100).toFixed(1)}%</td>
+                    <td className="mono">{(r.floor8_u40_recall50 * 100).toFixed(1)}%</td>
                     <td className="mono">{(r.official_share * 100).toFixed(1)}%</td>
                     <td className="mono">{(r.floor5_u40_share * 100).toFixed(1)}%</td>
+                    <td className="mono">{(r.floor8_u40_share * 100).toFixed(1)}%</td>
                   </tr>
                 ))}
               </tbody>

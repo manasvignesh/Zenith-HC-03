@@ -114,7 +114,15 @@ def test_p1_p2_p3_call_tiering_ai_notes_and_demographic_neutrality(tmp_path: Pat
         waitlist = body["waitlist"]
         assert all(s["call_tier"] in ("P1", "P2") and s["call_required"] is True for s in selected)
         assert all(w["call_tier"] == "P3" and w["call_required"] is False for w in waitlist)
-        assert all(w["assigned_staff_slot"] == "P3-NO-CALL-STANDARD-CARE" for w in waitlist)
+        for w in waitlist:
+            if w["requires_clinician_escalation"]:
+                assert w["assigned_staff_slot"] == "P3-CLINICIAN-REVIEW"
+                assert "Clinician Review Needed" in w["tier_reason"]
+                assert w["review_status"] == "Pending clinician review"
+            else:
+                assert w["assigned_staff_slot"] == "P3-NO-CALL-STANDARD-CARE"
+        assert any(w["requires_clinician_escalation"] for w in waitlist)
+        assert tsum["clinician_review_needed_p3"] + tsum["calls_not_needed_p3"] == tsum["P3"]
 
         # Verify P1 entries precede P2 by risk/escalation ordering and export CSV/PDF cleanly
         csv_p, pdf_p = export_monday_morning_call_list(

@@ -64,7 +64,7 @@ export const HeroForecastVisual: React.FC = () => {
           LUMERA // DISCHARGE TRIAGE
         </span>
         <span className="badge badge-teal mono" style={{ fontSize: 9.5, padding: "2px 8px" }}>
-          ● h3_prod_v1.0.0
+          ● h3_prod_v1.1.0
         </span>
       </div>
 

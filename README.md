@@ -2,7 +2,31 @@
 
 Lumera estimates 30-day unplanned readmission risk at discharge and turns that estimate into a weekly outreach plan for a fictional district hospital with **50 patient contacts a week, two nurses, and one pharmacist**. It uses the organizers’ synthetic competition data. It is a prototype for clinical decision support and is unsuitable for patient diagnosis, emergency triage, or prescribing.
 
-[Run locally](#run-locally) · [Functional demonstration](#functional-demonstration) · [Model and scoring](#model-and-scoring) · [Security and originality](#security-and-originality) · [Verification and submission](#verification-and-submission)
+[Results and evidence](#results-and-evidence) · [Run locally](#run-locally) · [Functional demonstration](#functional-demonstration) · [Model and scoring](#model-and-scoring) · [Security and originality](#security-and-originality) · [Verification and submission](#verification-and-submission)
+
+## Results and evidence
+
+| Measure (5,474 held-out first stays, 26 weeks) | Organizer baseline | Lumera |
+| --- | ---: | ---: |
+| Primary score | 0.4455 | **0.5153** |
+| Average precision | 0.2324 | **0.3113** |
+| Weekly Recall@50 | 0.4671 | **0.5328** |
+| Calibration error (ECE, lower is better) | 0.0172 | **0.0112** |
+
+These are validation results. The hidden-test score is unknown. Source: [evaluation report](FULL_CODE/reports/phase2_final_evaluation_and_production.json).
+
+| HC-03 requirement | Where to find it |
+| --- | --- |
+| Calibrated score for every test discharge | [Predictions](submission/H3_predictions.csv), [training and calibration](FULL_CODE/src/h3_readmission/phase2_finalize.py), [inference](FULL_CODE/src/h3_readmission/engine.py) |
+| Risk drivers a nurse can act on | [Patient explanations](FULL_CODE/src/h3_readmission/patient_intelligence.py) |
+| Bias audit by age, sex and payer, with mitigation | [Audit code](FULL_CODE/src/h3_readmission/impact_and_fairness.py), [summary below](#bias-audit) |
+| One-page Monday call list, 50 patients | [Ranking and staff limits](FULL_CODE/src/h3_readmission/prioritization.py), [PDF and CSV export](FULL_CODE/src/h3_readmission/call_list.py) |
+| Estimated readmissions averted | [Scenario calculation](FULL_CODE/src/h3_readmission/impact_and_fairness.py), [results](FULL_CODE/reports/phase3_cds_summary.json) |
+| Recommended intervention per patient (stretch) | [Intervention rules](FULL_CODE/src/h3_readmission/interventions.py) |
+| Human review and safety escalation | [Safety rules](FULL_CODE/src/h3_readmission/safety.py), [role permissions](FULL_CODE/src/h3_readmission/api/auth.py) |
+| Automated tests | [Test suite](FULL_CODE/tests) |
+
+Core HC-03 is the model, call list, explanations and bias audit. PDF intake, the Android app, wearables, shadow retraining and the help guide are optional extensions. None of them changes the submitted predictions.
 
 ## Patient journey and features
 
@@ -55,7 +79,7 @@ Use **Python 3.14**, **Node 22** and Git for the verified Windows workflow. Andr
    npm --prefix FULL_CODE/frontend run build
    ```
 
-3. Reconstruct the model. This writes the ignored model bundle and regenerates the prediction file. The committed CSV remains the submission reference. Run reconstruction in a separate verification checkout if you need to preserve a local artifact.
+3. Reconstruct the model in a separate verification checkout. The command writes the ignored model bundle and `models/production/reconstructed_predictions.csv`. The release archive uses the committed `submission/H3_predictions.csv`.
 
    ```powershell
    $env:PYTHONPATH = 'FULL_CODE/src'
@@ -84,7 +108,28 @@ Use **Python 3.14**, **Node 22** and Git for the verified Windows workflow. Andr
 | `H3_DB_PATH`, `H3_PORT` | Isolated SQLite path and port used by the command above |
 | `H3_CORS_ORIGINS` | Comma-separated explicit origins. Leave blank for the bundled same-origin staff workbench |
 | `H3_RATE_LIMIT_ENABLED`, `H3_AUTH_RATE_LIMIT_PER_MIN`, `H3_API_RATE_LIMIT_PER_MIN` | Rate limiting enabled by default, with 30 auth and 600 API requests per minute |
+| `GROQ_API_KEY`, `H3_HELP_GROQ_ENABLED` | Optional external AI text. Both are unset by default, and the app then uses built-in text. [What is sent](FULL_CODE/docs/AI_USAGE_AND_ORIGINALITY.md#optional-external-ai) |
+| `H3_OUTCOME_TRAINING_INTERVAL_SECONDS` | How often the server checks for completed 30-day outcomes for shadow training. Default 30 |
 | `H3_ENABLE_WEARABLES` | Enabled by default. Set to `0` to run core HC-03 without patient and wearable routes |
+
+### Linux and macOS
+
+Run from the repository root after placing the organizer pack as described above.
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r FULL_CODE/requirements-lock.txt
+npm --prefix FULL_CODE/frontend ci && npm --prefix FULL_CODE/frontend run build
+export PYTHONPATH=FULL_CODE/src
+.venv/bin/python -m h3_readmission.phase2_finalize
+export H3_STAFF_PASSWORD_COORDINATOR='choose-16-or-more-characters'
+export H3_STAFF_PASSWORD_ADMIN='choose-another-16-characters'
+export H3_AUTH_SECRET="$(.venv/bin/python -c 'import secrets; print(secrets.token_urlsafe(48))')"
+export H3_DB_PATH=FULL_CODE/data/evaluation.sqlite
+.venv/bin/python -m uvicorn h3_readmission.api.app:app --host 127.0.0.1 --port 8011
+```
+
+Retraining on another operating system or Python version can change individual scores. Use the reconstructed CSV for comparisons and the committed CSV for submission.
 
 ### Android and watch
 
@@ -105,9 +150,9 @@ Use a synthetic discharge and issue the invitation on this backend. Enroll the a
    - Open **Registration → PDF Intake**, upload 1 or multiple PDFs (`extract-batch`), visually inspect the source PDF side-by-side against the disease-aware categorized profile (Cardiac, Diabetic, Orthopedic Surgery, Multi-Condition), resolve any flagged conflicts/missing fields, and click **Confirm Verified Record & Run CatBoost h3_prod_v1.1.0**.
    - Extraction benchmark (`FULL_CODE/scripts/evaluate_pdf_extraction.py` -> `FULL_CODE/reports/pdf_extraction_benchmark.json`): `98.92%` exact-match field accuracy across 9 synthetic held-out multi-layout cases (`100%` precision, `0` incorrectly accepted values, `100%` non-fabrication rate on missing fields, `9/9` patient grouping). Limitations: scanned image PDFs require system `tesseract` + `pytesseract` (otherwise flagged as no-text-layer for manual entry), and unstructured date-with-comma phrasing inside mid-sentence prose can require manual completion.
 2. Sign in as coordinator, add a synthetic discharge, preview a CSV or Excel import, review the mapping and errors, then open the patient’s risk drivers.
-2. Generate the 50-slot weekly list, inspect staffing and deferred tasks, and export the call list. Sign in as reviewer to approve the list or a recovery proposal. Open fairness and scenario impact to show evidence and assumptions.
-3. Issue an invitation and publish a patient care plan. Submit an Android check-in offline and reconnect. Show the sent state, staff callback status updates and recovery reports.
-4. Load a named synthetic recovery scenario, adjust staff availability and rerun planning. Compare the new proposed action and the original discharge score. [Walkthrough](FULL_CODE/docs/JURY_10_STEP_DEMO_SCRIPT.md).
+3. Generate the 50-slot weekly list, inspect staffing and deferred tasks, and export the call list. Sign in as reviewer to approve the list or a recovery proposal. Open fairness and scenario impact to show evidence and assumptions.
+4. Issue an invitation and publish a patient care plan. Submit an Android check-in offline and reconnect. Show the sent state, staff callback status updates and recovery reports.
+5. Load a named synthetic recovery scenario, adjust staff availability and rerun planning. Compare the new proposed action and the original discharge score. [Walkthrough](FULL_CODE/docs/JURY_10_STEP_DEMO_SCRIPT.md).
 
 If localhost is unavailable, check the API log, confirm both the browser and ADB reverse point at the selected port, and use a fresh SQLite file if an older local database is locked. If the staff UI is missing, rebuild it. If the model is missing, confirm the pack layout and rerun reconstruction. [Troubleshooting](FULL_CODE/docs/TROUBLESHOOTING_GUIDE.md).
 
@@ -119,11 +164,29 @@ The organizer score is **0.4 × average precision + 0.4 × weekly Recall@50 + 0.
 
 On the 5,474-stay, patient-disjoint 26-week first-stay validation cohort, the model scored **0.515330** versus **0.445503** for the baseline. ECE was **0.011163** and Brier was **0.093253**. Hidden-test labels and performance are unknown. The fairness audit covers age, sex and payer, with group sizes, predictive gaps and allocation alternatives. Outreach impact is a scenario estimate based on assumed contact and intervention effects. [Fairness and impact](FULL_CODE/docs/competition_pack/CLINICAL_SAFETY_FAIRNESS_AND_IMPACT.md).
 
+### Bias audit
+
+| Group | Patients | Actual rate | Mean predicted | Readmissions reached in top 50 |
+| --- | ---: | ---: | ---: | ---: |
+| Age: <40 | 2,336 | 5.1% | 4.9% | 25.4% |
+| Age: 40-59 | 1,323 | 14.1% | 13.7% | 50.3% |
+| Age: 60-74 | 1,060 | 15.9% | 17.1% | 59.2% |
+| Age: 75+ | 755 | 22.9% | 19.7% | 65.9% |
+| Sex: F | 3,366 | 9.0% | 8.8% | 49.2% |
+| Sex: M | 2,108 | 16.3% | 15.7% | 54.9% |
+| Payer: CGHS/ESIS | 180 | 8.9% | 11.9% | 62.5% |
+| Payer: Employer/Corporate | 231 | 8.2% | 7.8% | 42.1% |
+| Payer: PM-JAY (Ayushman Bharat) | 2,465 | 12.6% | 11.9% | 52.6% |
+| Payer: Private insurance | 256 | 7.0% | 9.2% | 50.0% |
+| Payer: Self-pay | 2,342 | 12.1% | 11.5% | 52.1% |
+
+The largest gap is by age: patients under 40 are reached least often. Reserving 8 of the 50 weekly slots for them raised their recall from 25.4% to 40.7%, and total readmissions reached went from 338 to 342. Allocating slots in proportion to age-group size reached 299, so it was rejected. The 8-slot rule is a retrospective simulation and is not applied to the live call list. [Policy results](FULL_CODE/reports/phase3_cds_summary.json).
+
 ## Security and originality
 
 Backend permissions govern staff operations. Patient bearer tokens are enrollment-scoped, and invitation reuse, cross-scope requests and unsafe CORS configurations are rejected. Use loopback for the local demo and verified HTTPS outside it. Keep real secrets, patient information, downloaded data and model artifacts outside Git. The engine verifies the checksum before loading the locally reconstructed model and its trusted manifest.
 
-AI coding assistance, the deterministic runtime, external protocol references and dependency licenses are documented in [AI usage and third-party attribution](FULL_CODE/docs/AI_USAGE_AND_ORIGINALITY.md). Known limits include synthetic validation only, best-effort Android worker timing, and a prototype identity and audit model. AWS deployment is paused.
+AI coding assistance, optional external AI text, the deterministic runtime, external protocol references and dependency licenses are documented in [AI usage and third-party attribution](FULL_CODE/docs/AI_USAGE_AND_ORIGINALITY.md). Known limits include synthetic validation only, best-effort Android worker timing, and a prototype identity and audit model. AWS deployment is paused.
 
 ## Verification and submission
 

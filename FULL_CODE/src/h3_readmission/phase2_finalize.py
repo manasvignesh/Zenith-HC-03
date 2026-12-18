@@ -220,15 +220,16 @@ def run_locked_eval_and_build_production(paths: ProjectPaths | None = None) -> d
     )
     engine.save(prod_dir)
 
-    # 3. Regenerate Final Official Test Predictions (submission/H3_predictions.csv)
+    # 3. Export reconstructed predictions beside the ignored model bundle.
+    reconstructed_csv = prod_dir / "reconstructed_predictions.csv"
     t1 = time.perf_counter()
     preds_df = engine.predict_batch(raw_test, harmonize_duplicates=True)
     inf_ms = round((time.perf_counter() - t1) * 1000.0, 2)
 
     sub_out = preds_df[["encounter_id", "risk_score"]].copy()
-    sub_out.to_csv(paths.submission_csv, index=False)
+    sub_out.to_csv(reconstructed_csv, index=False)
 
-    loaded_sub = official_evaluate.load_submission(str(paths.submission_csv))
+    loaded_sub = official_evaluate.load_submission(str(reconstructed_csv))
     assert len(loaded_sub) == len(raw_test)
     assert set(loaded_sub["encounter_id"]) == set(raw_test["encounter_id"])
 
@@ -237,7 +238,7 @@ def run_locked_eval_and_build_production(paths: ProjectPaths | None = None) -> d
         "locked_holdout_evaluation": locked_eval,
         "production_manifest": engine.manifest,
         "test_submission_summary": {
-            "path": str(paths.submission_csv),
+            "path": str(reconstructed_csv),
             "n_rows": int(len(sub_out)),
             "batch_inference_ms": inf_ms,
             "n_high_conf_dup_encounters_harmonized": int((preds_df["duplicate_confidence"] == "HIGH").sum()),

@@ -1,3 +1,5 @@
+> **Historical record.** Contains results or references from model `h3_prod_v1.0.0`. See the [current model card](FINAL_MODEL_CARD.md) for `h3_prod_v1.1.0`.
+
 # ZENITH'26 HC-03 — Phase 3 Clinical Decision Support, Explainability, Safety & Responsible AI Report
 
 All outputs below are generated offline from the frozen `h3_prod_v1.0.0` model (`models/production/production_model.joblib`) and persisted in [phase3_production_verification.json](file:///C:/Users/Manas/OneDrive/Documents/Hc-03%20MVP/FULL_CODE/reports/phase3_production_verification.json) and [phase3_cds_summary.json](file:///C:/Users/Manas/OneDrive/Documents/Hc-03%20MVP/FULL_CODE/reports/phase3_cds_summary.json).

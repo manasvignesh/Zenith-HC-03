@@ -243,9 +243,9 @@ export const CallListPage: React.FC<{ selectedWeek: string; initialTab?: "select
             style={{ textAlign: "left", cursor: "pointer", borderColor: tab === "waitlist" ? "var(--moss)" : undefined }}
           >
             <span className="tier-symbol" aria-hidden="true"><ShieldCheck size={17} /></span>
-            <div className="kpi-label">P3 No Call Needed</div>
+            <div className="kpi-label">P3 Outside Call Capacity</div>
             <div className="kpi-value" style={{ color: "var(--moss)" }}>{wl.tier_summary?.P3 ?? 0}</div>
-            <div className="kpi-sub">Lower risk · routine discharge care</div>
+            <div className="kpi-sub">{wl.tier_summary?.clinician_review_needed_p3 ?? 0} need clinician review · rest standard care</div>
           </button>
           <div className="kpi-card risk-summary">
             <div>
@@ -281,7 +281,7 @@ export const CallListPage: React.FC<{ selectedWeek: string; initialTab?: "select
               className={`segmented-btn ${tab === "waitlist" ? "active" : ""}`}
               onClick={() => setTab("waitlist")}
             >
-              P3 Standard Care / No Call ({wl?.waitlist.length ?? 0})
+              P3 Outside Call Capacity ({wl?.waitlist.length ?? 0})
             </button>
             <button
               type="button"
@@ -521,7 +521,7 @@ export const CallListPage: React.FC<{ selectedWeek: string; initialTab?: "select
                           <span className="mono" style={{ fontWeight: 700, fontSize: 13 }}>#{r.rank}</span>
                           <span className={`badge ${tierCls} mono`} style={{ fontSize: 10.5 }}>
                             {r.call_tier || (r.call_required === false ? "P3" : "P2")}
-                            {r.call_required === false ? " · No Call" : ""}
+                            {r.call_required === false ? (r.requires_clinician_escalation ? " · Clinician Review" : " · Standard Care") : ""}
                           </span>
                         </div>
                         {r.clinical_risk_category && (

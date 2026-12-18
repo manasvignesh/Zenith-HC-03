@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -11,6 +12,40 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
+
+_REASON_REWRITES = (
+    (r"Discharge disposition: LAMA / DAMA.*|Left against medical advice.*", "Left against advice"),
+    (r"(\d+) prior admission\(s\) and (\d+) ED visit\(s\) in 12m", r"\1 admissions + \2 ED visits in 12m"),
+    (r"No follow-up appointment scheduled", "No follow-up booked"),
+    (r"Follow-up appointment status not recorded", "Follow-up not recorded"),
+    (r"Primary diagnosis (\S+)", r"Dx \1"),
+    (r"(\d+) medications", r"\1 meds"),
+)
+
+
+def compact_call_reasons(drivers: str, max_chars: int = 92) -> str:
+    """Shorten model drivers for print, dropping repeats and whole reasons that do not fit."""
+    reasons: list[str] = []
+    for raw in drivers.split("; "):
+        text = raw.strip()
+        for pattern, replacement in _REASON_REWRITES:
+            text = re.sub(f"^(?:{pattern})$", replacement, text)
+        if text and text not in reasons:
+            reasons.append(text)
+    line = ""
+    for reason in reasons:
+        candidate = f"{line}; {reason}" if line else reason
+        if len(candidate) <= max_chars:
+            line = candidate
+    return line or drivers[:max_chars]
+
+
+def _staff_label(slot: str) -> str:
+    if slot.startswith("DEFERRED-PHARMACIST"):
+        return "Pharmacist (deferred)"
+    if slot.startswith("DEFERRED-NURSE"):
+        return "Nurse (deferred)"
+    return slot
 
 
 def export_monday_morning_call_list(
@@ -62,20 +97,22 @@ def export_monday_morning_call_list(
     wl = call_list_result["staff_workload"]
     tsum = call_list_result.get("tier_summary", {})
     tier_txt = (
-        f"P1={tsum.get('P1', 0)} | P2={tsum.get('P2', 0)} | P3(No Call)={tsum.get('P3', 0)}"
+        f"P1={tsum.get('P1', 0)} | P2={tsum.get('P2', 0)} | Outside capacity={tsum.get('P3', 0)}"
         if tsum
         else ""
     )
+    staff_counts = wl.get("by_staff_slot") or wl["by_role"]
+    staff_txt = "   ".join(f"{_staff_label(slot)}: {count}" for slot, count in staff_counts.items())
     header = (
         f"{hospital_name} — Monday Morning Care-Coordination Call List\n"
-        f"Discharge Week: {wk}   |   Calls: {len(selected)}/{cap} ({tier_txt})   |   "
-        f"Staff: {wl.get('by_staff_slot', wl['by_role'])}   |   Generated: {ts}"
+        f"Discharge Week: {wk}   |   Calls: {len(selected)}/{cap} ({tier_txt})   |   Generated: {ts}\n"
+        f"Staff: {staff_txt}"
     )
-    fig.text(0.02, 0.955, header, fontsize=9.2, fontweight="bold", va="top")
+    fig.text(0.02, 0.975, header, fontsize=9.2, fontweight="bold", va="top")
     fig.text(
         0.02,
         0.015,
-        "CLINICAL DECISION SUPPORT ONLY: Synthetic data. 'Model Drivers' are non-causal statistical associations paired with recorded discharge facts; clinician approval required.",
+        "CLINICAL DECISION SUPPORT ONLY: Synthetic data. Model drivers are non-causal. See the CSV for recorded facts and full reasons. Clinician approval required.",
         fontsize=6.8,
         style="italic",
         color="#444444",
@@ -93,10 +130,9 @@ def export_monday_morning_call_list(
                 str(r["patient_id"])[:13],
                 f"{float(r['calibrated_risk_score']):.1%}",
                 str(r["escalation_flag"]),
-                str(r["primary_intervention"])[:29],
-                str(r["assigned_staff"])[:16],
-                str(r["observed_clinical_facts"])[:38],
-                str(r["model_risk_drivers_non_causal"])[:50],
+                str(r["primary_intervention"]),
+                _staff_label(str(r["assigned_staff"])),
+                compact_call_reasons(str(r["model_risk_drivers_non_causal"])),
             ])
         col_labels = [
             "#",
@@ -107,10 +143,9 @@ def export_monday_morning_call_list(
             "Esc",
             "Primary Action",
             "Staff Slot",
-            "Recorded Facts",
-            "Model Drivers (Non-Causal)",
+            "Why Prioritized (Model Drivers, Non-Causal)",
         ]
-        col_widths = [0.026, 0.032, 0.080, 0.085, 0.044, 0.030, 0.160, 0.098, 0.200, 0.245]
+        col_widths = [0.026, 0.032, 0.085, 0.095, 0.044, 0.030, 0.190, 0.115, 0.383]
         tbl = ax.table(
             cellText=table_data,
             colLabels=col_labels,

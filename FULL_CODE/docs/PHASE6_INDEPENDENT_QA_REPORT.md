@@ -1,3 +1,5 @@
+> **Historical record.** Contains results or references from model `h3_prod_v1.0.0`. See the [current model card](FINAL_MODEL_CARD.md) for `h3_prod_v1.1.0`.
+
 # Phase 6 Independent QA Report — ZENITH'26 HC-03
 
 ## 1. Executive Summary & Recommendation

@@ -46,7 +46,7 @@ export const ConnectedCarePage: React.FC = () => {
         <div>
           <strong>Planned Integration — Hardware Not Implemented Yet</strong>
           <div style={{ marginTop: 4 }}>
-            This section outlines the planned future Android &amp; wearable extension for Lumera. Live wearable telemetry is not connected, no fabricated readings are displayed, and wearable data does <strong>not</strong> currently feed the frozen 30-day discharge model (<code>h3_prod_v1.0.0</code>).
+            This section outlines the planned future Android &amp; wearable extension for Lumera. Live wearable telemetry is not connected, no fabricated readings are displayed, and wearable data does <strong>not</strong> currently feed the frozen 30-day discharge model (<code>h3_prod_v1.1.0</code>).
           </div>
         </div>
       </div>
@@ -165,7 +165,7 @@ export const ConnectedCarePage: React.FC = () => {
               Separate Model &amp; Validation Boundary
             </h3>
             <p style={{ margin: 0, fontSize: 13.5, color: "var(--ink-secondary)", lineHeight: 1.6 }}>
-              The existing discharge-time model (<code>h3_prod_v1.0.0</code>) is frozen and evaluated strictly on discharge-time hospital records. Any future longitudinal monitoring using Android or wearable signals will require its own prospective dataset, calibration audit, and clinical validation before care-team deployment.
+              The existing discharge-time model (<code>h3_prod_v1.1.0</code>) is frozen and evaluated strictly on discharge-time hospital records. Any future longitudinal monitoring using Android or wearable signals will require its own prospective dataset, calibration audit, and clinical validation before care-team deployment.
             </p>
           </div>
         </div>

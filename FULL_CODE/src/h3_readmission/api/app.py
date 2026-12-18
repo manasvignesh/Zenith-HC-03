@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import asyncio
 import io
-import logging
 import json
+import logging
 import os
 import threading
 import time
@@ -958,7 +958,6 @@ def create_app(db_path: Path | None = None) -> FastAPI:
         svc.db.reset_demo_state(user["sub"], user["role"], str(svc.cfg.get("version", "1.0.0")), svc.engine.version)
         return {"status": "reset_complete"}
 
-    import logging
 
     if os.environ.get("H3_ENABLE_WEARABLES", "1").strip().lower() not in ("0", "false", "no"):
         try:

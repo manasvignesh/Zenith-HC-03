@@ -131,6 +131,7 @@ export interface WorklistResponse {
     P2: number;
     P3: number;
     total_calls_required: number;
+    clinician_review_needed_p3?: number;
   };
   staff_workload: Record<string, any>;
 }

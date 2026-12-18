@@ -1,3 +1,5 @@
+> **Historical record.** Contains results or references from model `h3_prod_v1.0.0`. See the [current model card](../FINAL_MODEL_CARD.md) for `h3_prod_v1.1.0`.
+
 # HC-03 — On-Site Surprise Challenge Playbook, File Map, Disaster Recovery & Submission Checklist
 
 ## 1. Module & File Location Quick-Map

@@ -9,7 +9,7 @@ Aligned strictly with **ZENITH'26 Prototype Building Guidelines** (`prototype bu
 | Compliance Guardrail | Verification Status | Implementation / Evidence |
 | :--- | :--- | :--- |
 | Primary objective preserved (30-day readmission prediction & 50-patient/week ranked outreach) | **PASS** | `FULL_CODE/src/h3_readmission/engine.py`, `api/service.py`, `submission/H3_predictions.csv` (5,486 rows unchanged). |
-| Frozen CatBoost model `h3_prod_v1.0.0`, calibration, evaluation pipeline, and official submission unchanged | **PASS** | SHA-256 verified against `phase6_submission_preflight.json`; `submission_preflight.py` `max_abs_diff = 0.0`. |
+| Frozen CatBoost model `h3_prod_v1.1.0`, calibration, evaluation pipeline, and official submission unchanged | **PASS** | SHA-256 verified against `phase6_submission_preflight.json`; `submission_preflight.py` `max_abs_diff = 0.0`. |
 | Wearable data influences operational review priorities without fabricating clinical risk probabilities | **PASS** | `wearables/agent_orchestrator.py` computes an explicitly labeled *"Unvalidated operational priority indicator"*; `calibrated_risk_score` remains frozen. |
 | Discharge-time prediction clearly separated from post-discharge telemetry | **PASS** | `RecoveryMonitoringPage.tsx` displays `Frozen Discharge CatBoost Risk (unchanged)` in a distinct card/column alongside `Official Rank` vs `Operational Indicator (Unvalidated)`. |
 | 50-patient weekly outreach capacity constraint strictly enforced | **PASS** | Official worklist caps selection at `50`; agent checks `check_weekly_outreach_capacity`, refuses silent displacement (`displaces_approved_patient=false`), and returns `409 Conflict` if `apply_to_worklist=True` overflows 50. |
@@ -29,7 +29,7 @@ Aligned strictly with **ZENITH'26 Prototype Building Guidelines** (`prototype bu
 
 | Feature / Requirement | Source Specification | Implementation Location | Verification Status |
 | :--- | :--- | :--- | :--- |
-| Calibrated 30-day readmission risk per patient (`h3_prod_v1.0.0`, 95 features) | HC-03 Deliverable #1 | `h3_readmission/engine.py`, `features.py`, `models/production/` | **Verified** (`max_abs_diff = 0.0`, 5,486 rows) |
+| Calibrated 30-day readmission risk per patient (`h3_prod_v1.1.0`, 95 features) | HC-03 Deliverable #1 | `h3_readmission/engine.py`, `features.py`, `models/production/` | **Verified** (`max_abs_diff = 0.0`, 5,486 rows) |
 | Official evaluation (`AUC-PR + recall@50 - calibration error`) | HC-03 Deliverable #2 | `evaluate_sha256` (`phase6_submission_preflight.json`), `scripts/submission_preflight.py` | **Verified** (`evaluate_sha256` unchanged) |
 | Messy data handling (~15% missing labs, informative missingness, duplicates, ICD normalization) | HC-03 Resources & Assumptions | `h3_readmission/clean.py`, `patient_intelligence.py`, `dedup.py` | **Verified** (existing pytest Phase 1–2) |
 | Per-patient nurse-actionable risk drivers (SHAP + clinical phrasing) | HC-03 Deliverable #3 | `patient_intelligence.py`, `PrioritizationPage` / `PatientsPage` | **Verified** (existing pytest Phase 2–4) |

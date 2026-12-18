@@ -1,3 +1,5 @@
+> **Historical record.** Contains results or references from model `h3_prod_v1.0.0`. See the [current model card](FINAL_MODEL_CARD.md) for `h3_prod_v1.1.0`.
+
 # ZENITH'26 HC-03 — Phase 2 Optimization, Calibration, Fairness & Final Selection Report
 
 All findings below are computed from reproducible Phase 2 modules (`phase2_audit.py`, `phase2_calibration.py`, `phase2_optimization.py`, `phase2_fairness_and_stress.py`, `phase2_finalize.py`) and persisted under `FULL_CODE/reports/`.

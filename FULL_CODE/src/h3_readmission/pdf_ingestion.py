@@ -1074,6 +1074,12 @@ def _extract_narrative_and_sections(
             add_fn("followup_scheduled", "Y", None, "Follow-up scheduled", None, "Follow-up appointment scheduled", method="narrative")
 
 
+_STACKED_DISCHARGE_HEADERS = {
+    "patient id", "encounter id", "age / sex", "payer scheme", "date of admission",
+    "date of discharge", "department", "admission type", "discharge disposition", "discharge meds count",
+}
+
+
 def _extract_document(
     *,
     filename: str,
@@ -1219,6 +1225,28 @@ def _extract_document(
             if field in page_found_fields:
                 return
             _add(field, value, unit, raw_val, raw_unit, snippet, method=method, status=status)
+
+        # Some text extractors emit stacked header cards as one label and one value per line.
+        lines = page["text_plain"].splitlines()
+        for label, value in zip(lines, lines[1:]):
+            label, value = label.strip(), value.strip()
+            key = label.casefold()
+            if key not in _STACKED_DISCHARGE_HEADERS or not value or value.casefold() in _STACKED_DISCHARGE_HEADERS:
+                continue
+            if len(value) > 120:
+                continue
+            if key in {"patient id", "encounter id"} and not re.fullmatch(r"(?=.*\d)[A-Za-z0-9._-]+", value):
+                continue
+            _extract_line_kv(
+                f"{label}: {value}",
+                document_id=doc_id,
+                filename=clean_name,
+                page_number=pno,
+                normalizer=normalizer,
+                add_fn=_add_if_missing,
+                details=details,
+                warnings=warnings,
+            )
 
         unwrapped_stream = re.sub(r"\s*\n\s*", " ", page["text_plain"]).strip()
         if unwrapped_stream:

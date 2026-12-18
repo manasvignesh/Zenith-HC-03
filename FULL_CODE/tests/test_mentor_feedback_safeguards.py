@@ -114,7 +114,15 @@ def test_p1_p2_p3_call_tiering_ai_notes_and_demographic_neutrality(tmp_path: Pat
         waitlist = body["waitlist"]
         assert all(s["call_tier"] in ("P1", "P2") and s["call_required"] is True for s in selected)
         assert all(w["call_tier"] == "P3" and w["call_required"] is False for w in waitlist)
-        assert all(w["assigned_staff_slot"] == "P3-NO-CALL-STANDARD-CARE" for w in waitlist)
+        for w in waitlist:
+            if w["requires_clinician_escalation"]:
+                assert w["assigned_staff_slot"] == "P3-CLINICIAN-REVIEW"
+                assert "Clinician Review Needed" in w["tier_reason"]
+                assert w["review_status"] == "Pending clinician review"
+            else:
+                assert w["assigned_staff_slot"] == "P3-NO-CALL-STANDARD-CARE"
+        assert sum(w["requires_clinician_escalation"] for w in waitlist) == tsum["clinician_review_needed_p3"]
+        assert tsum["clinician_review_needed_p3"] + tsum["calls_not_needed_p3"] == tsum["P3"]
 
         # Verify P1 entries precede P2 by risk/escalation ordering and export CSV/PDF cleanly
         csv_p, pdf_p = export_monday_morning_call_list(
@@ -123,6 +131,15 @@ def test_p1_p2_p3_call_tiering_ai_notes_and_demographic_neutrality(tmp_path: Pat
         df_csv = pd.read_csv(csv_p)
         assert {"call_tier", "call_required", "tier_reason"}.issubset(set(df_csv.columns))
         assert set(df_csv["call_tier"]).issubset({"P1", "P2"})
+        constrained = client.post(
+            "/api/v1/worklists/generate",
+            headers=coord_hdr,
+            json={"discharge_week_start": "2025-11-24", "capacity": 1, "waitlist_size": 0, "mode": "operational"},
+        )
+        assert constrained.status_code == 200, constrained.text
+        overflow = constrained.json()["waitlist"]
+        assert len(overflow) > 0
+        assert all(row["assigned_staff_slot"] == "P3-CLINICIAN-REVIEW" and not row["call_required"] for row in overflow)
         assert pdf_p.exists() and pdf_p.stat().st_size > 1000
 
         # 2. Verify AI clinical notes on patient explanation endpoint

@@ -1,3 +1,5 @@
+> **Historical record.** Contains results or references from model `h3_prod_v1.0.0`. See the [current model card](../FINAL_MODEL_CARD.md) for `h3_prod_v1.1.0`.
+
 # Teammate Master Briefing — Himasri (ML Engineer, CSE)
 
 > **How to use this document:** Upload this file into an AI study chat and say: *"Walk me through every ML concept, metric, calibration step, leakage check, and jury question interactively from fundamentals up."*  

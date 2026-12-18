@@ -5,9 +5,9 @@ from __future__ import annotations
 import json
 import logging
 import sqlite3
-from contextlib import closing
 import time
 import uuid
+from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -1539,7 +1539,6 @@ class H3ApplicationService:
         ]
         batch_res["drafts"] = persisted_drafts
 
-        ts = datetime.now(timezone.utc).isoformat()
         with self.db._connect() as conn:
             conn.execute(
                 "UPDATE document_extractions SET status = 'split', confirmation_note = ? WHERE draft_id = ?",
@@ -1584,7 +1583,8 @@ class H3ApplicationService:
         actor: str = "system",
         actor_role: str = "registration_officer",
     ) -> dict[str, Any]:
-        from datetime import date as _date, timedelta as _timedelta
+        from datetime import date as _date
+        from datetime import timedelta as _timedelta
 
         if not confirm:
             raise ValueError("Explicit staff confirmation (confirm=true) is required before persistence.")

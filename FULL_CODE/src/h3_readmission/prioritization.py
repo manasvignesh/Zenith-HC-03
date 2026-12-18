@@ -91,7 +91,7 @@ def build_operational_weekly_call_list(
             "n_high_conf_duplicates_collapsed": 0,
             "selected": [],
             "waitlist": [],
-            "tier_summary": {"P1": 0, "P2": 0, "P3": 0, "total_calls_required": 0, "calls_not_needed_p3": 0},
+            "tier_summary": {"P1": 0, "P2": 0, "P3": 0, "total_calls_required": 0, "calls_not_needed_p3": 0, "clinician_review_needed_p3": 0},
             "staff_workload": {"unique_patients_contacted": 0, "total_tasks": 0, "by_role": {}, "by_staff_slot": {}},
         }
 
@@ -143,8 +143,9 @@ def build_operational_weekly_call_list(
     p1_include_esc = bool(tier_cfg.get("p1_include_escalations", True))
 
     selected_items = candidates[: max(0, capacity)]
-    waitlist_items = candidates[max(0, capacity) : max(0, capacity) + max(0, waitlist_size)]
-    p3_total_count = max(0, len(candidates) - len(selected_items))
+    overflow = candidates[len(selected_items) :]
+    p3_total_count = len(overflow)
+    p3_review_count = sum(1 for item in overflow if item["esc"])
     p1_rank_cutoff = max(1, int(round(len(selected_items) * p1_share))) if selected_items else 0
 
     def _assign_entry(item: dict[str, Any], rank: int, track_load: bool) -> OperationalCallEntry:
@@ -170,10 +171,14 @@ def build_operational_weekly_call_list(
         else:
             call_tier = "P3"
             call_required = False
-            tier_reason = "P3 Call Not Needed (lower probability outside 50-call budget; standard discharge care)"
+            tier_reason = (
+                "P3 Clinician Review Needed (safety flag present; outside weekly call capacity)"
+                if item["esc"]
+                else "P3 Standard Care (ranked outside weekly call capacity)"
+            )
 
         if not call_required:
-            slot = "P3-NO-CALL-STANDARD-CARE"
+            slot = "P3-CLINICIAN-REVIEW" if item["esc"] else "P3-NO-CALL-STANDARD-CARE"
         elif role == "pharmacist":
             if not pharm_avail or n_pharms == 0:
                 slot = "DEFERRED-PHARMACIST"
@@ -221,7 +226,9 @@ def build_operational_weekly_call_list(
             secondary_interventions=secs,
             assigned_role=role,
             assigned_staff_slot=slot,
-            review_status="Pending clinician review" if call_required else "P3 Standard Care (No outreach call)",
+            review_status=(
+                "Pending clinician review" if call_required or item["esc"] else "P3 Standard Care (No outreach call)"
+            ),
             observed_clinical_facts=_format_observed_facts(rep),
             concise_risk_factors=driver_txt if len(driver_txt) <= 220 else (driver_txt[:217].rsplit(" ", 1)[0] + "..."),
             call_tier=call_tier,
@@ -234,7 +241,11 @@ def build_operational_weekly_call_list(
         )
 
     selected = [_assign_entry(it, idx + 1, track_load=True) for idx, it in enumerate(selected_items)]
-    waitlist = [_assign_entry(it, idx + 1 + len(selected), track_load=False) for idx, it in enumerate(waitlist_items)]
+    waitlist = [
+        _assign_entry(item, len(selected) + offset + 1, track_load=False)
+        for offset, item in enumerate(overflow)
+        if offset < waitlist_size or item["esc"]
+    ]
     p1_count = sum(1 for s in selected if s.call_tier == "P1")
     p2_count = sum(1 for s in selected if s.call_tier == "P2")
 
@@ -262,10 +273,11 @@ def build_operational_weekly_call_list(
             "P2": p2_count,
             "P3": p3_total_count,
             "total_calls_required": p1_count + p2_count,
-            "calls_not_needed_p3": p3_total_count,
+            "calls_not_needed_p3": p3_total_count - p3_review_count,
+            "clinician_review_needed_p3": p3_review_count,
             "p1_rule": f"Top {int(round(p1_share * 100))}% of weekly call budget, risk >= {p1_min_prob:.0%}, or clinical escalation",
             "p2_rule": "Remaining selected patients inside weekly outreach capacity",
-            "p3_rule": "Lower relative risk outside weekly outreach capacity (no call needed)",
+            "p3_rule": "Lower relative risk outside weekly outreach capacity; safety-flagged patients still need clinician review",
         },
         "staff_workload": {
             "selected_for_outreach": len(selected),

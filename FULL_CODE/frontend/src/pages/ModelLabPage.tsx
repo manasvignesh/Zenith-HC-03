@@ -73,7 +73,7 @@ export const ModelLabPage: React.FC = () => {
             </div>
             <h2 style={{ margin: "3px 0 4px", fontSize: 18, fontWeight: 600 }}>How the offline readmission engine works</h2>
             <p style={{ margin: 0, fontSize: 13, color: "var(--text-secondary)" }}>
-              Every prediction runs locally on the frozen <strong>{m.algorithm || "CatBoostClassifier"}</strong> model (<span className="mono">{m.version || m.model_version || "h3_prod_v1.0.0"}</span>) trained on {(m.training_rows || 20044).toLocaleString()} synthetic hospital stays with {m.n_features || 95} discharge-time features.
+              Every prediction runs locally on the frozen <strong>{m.algorithm || "CatBoostClassifier"}</strong> model (<span className="mono">{m.version || m.model_version || "h3_prod_v1.1.0"}</span>) trained on {(m.training_rows || 20044).toLocaleString()} synthetic hospital stays with {m.n_features || 95} discharge-time features.
             </p>
           </div>
           <span className="badge badge-ok">
@@ -86,7 +86,7 @@ export const ModelLabPage: React.FC = () => {
             "1. Clean & Normalize (ICD-10 & Lab Units)",
             "2. 95 Discharge-Time Features (Zero Leakage)",
             "3. CatBoost Risk Score (Offline)",
-            "4. Index-Prior Calibration (ECE 0.0147)",
+            `4. First-Stay Platt Calibration (ECE ${(cal.ece || 0).toFixed(4)})`,
             "5. Duplicate Stay Harmonization",
           ].map((step) => (
             <div key={step}>

@@ -1,4 +1,6 @@
-# ZENITH'26 HC-03 — Final Competition Readiness & Audit Report
+# ZENITH'26 HC-03 — Competition checkpoint audit
+
+> **Historical record.** This audit describes the branch identified below. The [release README](../../../README.md) contains current verification instructions and the [prediction preflight](../../reports/phase6_submission_preflight.json) records checks against the frozen model.
 
 **Track:** Healthcare · **Problem Statement:** HC-03 / H3 — *Predicting the 30-Day Readmission — And Doing Something About It*  
 **Active Checkpoint Branch:** `opt/zenith26-review-fixes` (extends `feat/wearable-care-ecosystem` `dae1239`, `redesign/product-ux` `32d7e58`, `main` `d062c35`; `backup-9c38f4a` & `backup-dae1239` tagged)

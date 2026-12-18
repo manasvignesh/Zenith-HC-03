@@ -6,10 +6,10 @@
 
 | Need to Modify | Exact Files | Owner |
 | :--- | :--- | :--- |
-| Weekly cap (`K`), waitlist size, staff availability defaults | `FULL_CODE/config/policy.json` (or `cds_config.py`) + live `/config` | Manas / Manaswi |
+| Weekly cap (`K`), waitlist size, staff availability defaults | `FULL_CODE/configs/cds_config.yaml` + live `/config` | Manas / Manaswi |
 | Official / operational call-list ranking & fairness floor | `FULL_CODE/src/h3_readmission/prioritization.py`, `api/service.py` | Manas / Himasri |
-| New feature engineering, ICD-10 rules, lab thresholds | `FULL_CODE/src/h3_readmission/features.py`, `preprocessing.py`, `clean.py` | Himasri |
-| Production training & `submission/H3_predictions.csv` rebuild | `FULL_CODE/src/h3_readmission/phase2_finalize.py`, `engine.py` | Himasri |
+| New feature engineering, ICD-10 rules, lab thresholds | `FULL_CODE/src/h3_readmission/features.py`, `preprocessing.py`, `icd10.py` | Himasri |
+| Model reconstruction and scoring with the official CSV preserved | `FULL_CODE/src/h3_readmission/phase2_finalize.py`, `engine.py` | Himasri |
 | Intervention categories & clinical safety rules | `FULL_CODE/src/h3_readmission/patient_intelligence.py`, `safety.py` | Laasya / Manas |
 | Wearable thresholds, alerts, daily/weekly reports | `FULL_CODE/src/h3_readmission/wearables/recovery_engine.py` | Laasya / Manas |
 | Agent tool routing, replanning, worklist sync | `FULL_CODE/src/h3_readmission/wearables/agent_orchestrator.py`, `wearables/service.py` | Manas |
@@ -60,13 +60,13 @@
 | **Expired login session / 401** | Click **Sign out** and sign in with demo role button (`Open care workbench`); patient app re-enrolls with fresh coordinator code if revoked. |
 | **Missing `production_model.joblib`** | Rebuild offline cleanly in ~36s via `python -m h3_readmission.phase2_finalize`. |
 | **No venue internet / external AI blocked** | Zero external network dependencies at runtime; Core + Android tunnel operate 100% localhost (`127.0.0.1`). |
-| **Failed PDF export / frontend issue** | Fallback CSV endpoint `/api/v1/worklists/{id}/export/csv` + clean `npm run build` / `H3_ENABLE_WEARABLES=0` core mode. |
+| **Failed PDF export / frontend issue** | Fallback CSV endpoint `/api/v1/exports/{id}/csv` + clean `npm run build` / `H3_ENABLE_WEARABLES=0` core mode. |
 
 ---
 
-## 5. Final Submission Archive Checklist (`<teamID>_H3.zip`, Do NOT Invent Team ID!)
+## 5. Final Submission Archive Checklist (`ZE26H08_HC03.zip`)
 
 - Required tracked root entries ONLY: `README.md`, `.gitignore`, `FULL_CODE/`, `submission/H3_predictions.csv` (and optional `LICENSE` if permitted).
 - `submission/H3_predictions.csv`: exact `5,486` rows, columns `encounter_id,risk_score`, `0` NaNs, all finite in `[0, 1]`, exact ID match against `data/test.csv`.
 - Strictly **EXCLUDED** via `.gitignore` / clean archive (`git archive`): `H3_30Day_Readmission_Risk/`, `data/`, `models/`, `.venv/`, `node_modules/`, `FULL_CODE/frontend/dist/`, `.gradle/`, `.kotlin/`, `*.db*`, `local.properties`, `hardware_investigation/`, secrets, personal watch telemetry/MACs/tokens.
-- Always run `submission_preflight.py` after any final code/model edit and verify clean-room unzip before uploading with your official `teamID`.
+- Always run `submission_preflight.py` after any final code/model edit and verify clean-room unzip before uploading as `ZE26H08_HC03.zip`.

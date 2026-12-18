@@ -185,3 +185,16 @@ export const diagnosisLabels: Record<string, string> = {
   "Z95.5": "Presence of coronary angioplasty implant and graft",
   "Z99.2": "Dependence on renal dialysis"
 };
+
+export function shortDiagnosisLabel(code?: string | null): string {
+  if (!code) return "";
+  const raw = diagnosisLabels[code] || diagnosisLabels[code.split(".")[0]] || "";
+  if (!raw) return "";
+  const clean = raw
+    .replace(/, unspecified$/i, "")
+    .replace(/ without mention of .*$/i, "")
+    .replace(/ without complications$/i, "")
+    .replace(/, not elsewhere classified$/i, "")
+    .trim();
+  return clean.length > 34 ? `${clean.slice(0, 32).trim()}…` : clean;
+}

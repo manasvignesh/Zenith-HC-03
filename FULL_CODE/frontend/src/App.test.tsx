@@ -19,7 +19,7 @@ describe("Lumera HC-03 Frontend Unit Tests", () => {
 
   it("renders Lumera Botanical Light landing page without staff role cards", () => {
     render(<App />);
-    expect(screen.getByRole("heading", { name: /Explore post-discharge risk through calibrated clinical intelligence/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Predict readmission risk\. Focus every call\./i })).toBeInTheDocument();
     expect(screen.getAllByText(/LUM/i).length).toBeGreaterThan(0);
     expect(screen.getAllByRole("button", { name: /Workspace|Enter Lumera/i }).length).toBeGreaterThan(0);
     expect(screen.queryByText(/Nurse Priya/i)).not.toBeInTheDocument();

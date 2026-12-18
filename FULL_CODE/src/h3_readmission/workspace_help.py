@@ -25,10 +25,18 @@ ARTICLES = (
                 "Open an encounter in Patients & AI Notes to inspect the contributing factors. "
                 "SHAP shows which recorded inputs increased or decreased the model estimate. "
                 "The estimate supports staff review and is not a diagnosis."),
-    HelpArticle("worklist", "Weekly call list", "worklist priority p1 p2 p3 weekly capacity fifty 50 filter nurse queue calls outreach",
+    HelpArticle("worklist", "Weekly call list", "worklist priority priorities tiers tier p1 p2 p3 weekly capacity fifty 50 filter nurse queue call calls list outreach safety",
                 "Open Priority Call List and choose a discharge week. The prototype ranks patients within the weekly "
-                "outreach capacity. P1 is urgent, P2 is scheduled follow-up, and P3 is standard care. "
+                "outreach capacity. P1 is urgent and P2 is scheduled follow-up. P3 falls outside weekly call "
+                "capacity. Flagged P3 records still require clinician review. "
                 "Use the Safety filter for flagged records and Open & Remark to log a follow-up."),
+    HelpArticle("remarks", "Save a follow-up remark", "remark remarks log notes",
+                "In Priority Call List, choose the week and find the selected patient. Choose Open & Remark, "
+                "record the outcome and follow-up details, then select Save Remark & Follow-Up. "
+                "If the action is unavailable, check the record and your role with the coordinator."),
+    HelpArticle("export", "Export the weekly call list", "download export print printable",
+                "Open Priority Call List and choose the discharge week. With a worklist loaded, "
+                "switch out of the all-patients registry and choose 1-Page Call List PDF or Export CSV."),
     HelpArticle("intake", "Registration and PDF intake", "pdf csv excel xlsx import upload register registration intake document batch columns",
                 "Open Registration & PDF, choose the discharge date and upload the discharge file. "
                 "For a PDF, review extracted fields and resolve conflicts before confirming the draft. "
@@ -59,6 +67,11 @@ def _tokens(text: str) -> set[str]:
 
 def answer_workspace_question(question: str) -> dict:
     terms = _tokens(question)
+    # A format such as PDF is ambiguous. Prefer the requested action over the file type.
+    if terms & {"export", "download", "print", "printable"} and terms & {"pdf", "csv", "list", "worklist", "calls"}:
+        terms = {"export"}
+    elif terms & {"remark", "remarks"}:
+        terms = {"remark"}
     ranked = sorted(
         ((len(terms & _tokens(article.keywords)), article) for article in ARTICLES),
         key=lambda row: row[0],

@@ -6,21 +6,21 @@
 
 1. **ICD-10 Abbreviation Specificity (181 rows corrected):**
    - *Issue:* Phase 0 checked `ABBREVIATION_TO_ICD10` before `desc_to_code`. In 181 rows across `train.csv` and `test.csv`, `primary_dx_desc` matched a more specific official WHO code in `icd10_reference.csv` (e.g., `COPD` with `"Chronic obstructive pulmonary disease with acute exacerbation, unspecified"` → `J44.1` rather than generic `J44.9`; `CKD` with `"Chronic kidney disease, stage 3"` → `N18.3` rather than `N18`).
-   - *Fix:* [icd10.py](file:///C:/Users/Manas/OneDrive/Documents/Hc-03%20MVP/FULL_CODE/src/h3_readmission/icd10.py) now resolves exact WHO descriptions **before** generic abbreviation fallbacks. Verified by `test_phase0_regression_icd10_desc_specificity`.
+   - *Fix:* [icd10.py](../src/h3_readmission/icd10.py) now resolves exact WHO descriptions **before** generic abbreviation fallbacks. Verified by `test_phase0_regression_icd10_desc_specificity`.
 
 2. **Original Lab Preservation & Ambiguous Creatinine Handling:**
    - *Issue:* Phase 0 overwrote cleaned lab columns in-place without preserving raw measurements, and converted `creatinine_mg_dl > 25` assuming µmol/L (one value `27.0` sits in the ambiguous `(20, 35]` zone between slipped-decimal mg/dL `2.7` and low µmol/L `27`).
-   - *Fix:* [preprocessing.py](file:///C:/Users/Manas/OneDrive/Documents/Hc-03%20MVP/FULL_CODE/src/h3_readmission/preprocessing.py) preserves `*_raw` for all 7 labs, raises the unambiguous µmol/L threshold to `> 35.0`, flags `(20, 35]` with `creatinine_ambiguous_flag = 1`, and sets ambiguous values to `NaN` for safe imputation. Verified by `test_phase0_regression_raw_labs_and_ambiguous_creatinine`.
+   - *Fix:* [preprocessing.py](../src/h3_readmission/preprocessing.py) preserves `*_raw` for all 7 labs, raises the unambiguous µmol/L threshold to `> 35.0`, flags `(20, 35]` with `creatinine_ambiguous_flag = 1`, and sets ambiguous values to `NaN` for safe imputation. Verified by `test_phase0_regression_raw_labs_and_ambiguous_creatinine`.
 
 3. **Conservative Duplicate Merging (Eliminated Transitive False Merges):**
    - *Issue:* Phase 0 Union-Find merged both `HIGH` and `MEDIUM` confidence duplicates into `entity_patient_id`, causing 1 three-way merge among 0-lab obstetric deliveries.
-   - *Fix:* [deduplication.py](file:///C:/Users/Manas/OneDrive/Documents/Hc-03%20MVP/FULL_CODE/src/h3_readmission/deduplication.py) now merges **only `HIGH` confidence** pairs into `entity_patient_id`; `MEDIUM` pairs are retained in `candidates` for audit only. Verified by `test_phase0_regression_medium_duplicates_not_merged`.
+   - *Fix:* [deduplication.py](../src/h3_readmission/deduplication.py) now merges **only `HIGH` confidence** pairs into `entity_patient_id`; `MEDIUM` pairs are retained in `candidates` for audit only. Verified by `test_phase0_regression_medium_duplicates_not_merged`.
 
 4. **Removal of Synthetic Artifact Feature (`age_is_multiple_of_5`):**
-   - *Fix:* Removed `age_is_multiple_of_5` from [preprocessing.py](file:///C:/Users/Manas/OneDrive/Documents/Hc-03%20MVP/FULL_CODE/src/h3_readmission/preprocessing.py) and excluded it from [features.py](file:///C:/Users/Manas/OneDrive/Documents/Hc-03%20MVP/FULL_CODE/src/h3_readmission/features.py).
+   - *Fix:* Removed `age_is_multiple_of_5` from [preprocessing.py](../src/h3_readmission/preprocessing.py) and excluded it from [features.py](../src/h3_readmission/features.py).
 
 5. **Rolling Temporal Validation Windows:**
-   - *Fix:* Added `make_rolling_temporal_splits()` in [validation.py](file:///C:/Users/Manas/OneDrive/Documents/Hc-03%20MVP/FULL_CODE/src/h3_readmission/validation.py) covering 3 prospective 8-week windows (`rolling_w1_sep24`, `rolling_w2_nov24`, `rolling_w3_jan25`) strictly before `2025-03-03`, keeping `protected_holdout` completely sealed.
+   - *Fix:* Added `make_rolling_temporal_splits()` in [validation.py](../src/h3_readmission/validation.py) covering 3 prospective 8-week windows (`rolling_w1_sep24`, `rolling_w2_nov24`, `rolling_w3_jan25`) strictly before `2025-03-03`, keeping `protected_holdout` completely sealed.
 
 ---
 

@@ -6,7 +6,7 @@ All findings below are computed from reproducible Phase 2 modules (`phase2_audit
 
 ---
 
-## 1. Validation Integrity & Exposure Audit ([phase2_exposure_and_shift_audit.json](file:///C:/Users/Manas/OneDrive/Documents/Hc-03%20MVP/FULL_CODE/reports/phase2_exposure_and_shift_audit.json))
+## 1. Validation Integrity & Exposure Audit ([phase2_exposure_and_shift_audit.json](../reports/phase2_exposure_and_shift_audit.json))
 
 - **Strict Temporal Protocol Verified:** `strict_fit` (`n=9,674`, `2024-01-01`..`2024-11-02`) and `strict_dev_val` (`n=2,624`, `2024-12-02`..`2025-03-02`) have **0 encounter overlap** and **0 entity overlap** with `protected_holdout` (`n=2,850`, `2025-03-03`..`2025-06-01`), with an exact **30-day outcome maturity buffer** between `strict_fit` and `strict_dev_val`.
 - **Honest Phase 1 Exposure Disclosure:** Our audit confirmed that `protected_holdout` encounters **did** participate in Phase 1's aggregate `phase1_full_oof` (2,850/2,850 encounters) and `phase1_org_val` (2,491/2,850 encounters) comparison tables, and 207–656 holdout entities appeared in `rolling_w1/w2/w3`. Therefore, `protected_holdout` is **not** falsely claimed as 100% untouched; it is treated as a **semi-independent locked prospective evaluation cohort** (never used for training, preprocessing, feature selection, hyperparameter tuning, or calibration in Phase 2), while the **organizers' hidden test set** is the only 100% independent evaluation.
@@ -23,7 +23,7 @@ All findings below are computed from reproducible Phase 2 modules (`phase2_audit
 
 ---
 
-## 3. Advanced Calibration Comparisons ([phase2_calibration.json](file:///C:/Users/Manas/OneDrive/Documents/Hc-03%20MVP/FULL_CODE/reports/phase2_calibration.json))
+## 3. Advanced Calibration Comparisons ([phase2_calibration.json](../reports/phase2_calibration.json))
 
 Calibrators were fitted **strictly on `strict_fit` OOF** (never on `strict_dev_val` or `holdout` labels) and evaluated on `strict_dev_val` (`obs_rate = 0.0564`):
 
@@ -41,7 +41,7 @@ Calibrators were fitted **strictly on `strict_fit` OOF** (never on `strict_dev_v
 
 ---
 
-## 4. Hyperparameter Optimization & Ensemble Research ([phase2_optimization.json](file:///C:/Users/Manas/OneDrive/Documents/Hc-03%20MVP/FULL_CODE/reports/phase2_optimization.json))
+## 4. Hyperparameter Optimization & Ensemble Research ([phase2_optimization.json](../reports/phase2_optimization.json))
 
 Evaluated across `strict_dev_val` + 3 rolling temporal windows:
 - **Best CatBoost (`cb_d4_l2_10`: `depth=4, l2_leaf_reg=10.0, lr=0.03, iterations=700`):**
@@ -56,7 +56,7 @@ Evaluated across `strict_dev_val` + 3 rolling temporal windows:
 
 ---
 
-## 5. Robustness, Stress Testing & Fairness ([phase2_fairness_and_stress.json](file:///C:/Users/Manas/OneDrive/Documents/Hc-03%20MVP/FULL_CODE/reports/phase2_fairness_and_stress.json))
+## 5. Robustness, Stress Testing & Fairness ([phase2_fairness_and_stress.json](../reports/phase2_fairness_and_stress.json))
 
 - **Stress Tests (`strict_dev_val`):** Under `+20%` missing labs (`0.4616`), `100%` missing follow-up (`0.4586`), unseen categories (`0.4595`), and extreme lab unit errors (`0.4574`), predictions remained 100% finite in `[0, 1]` with `ECE <= 0.0159` and `Recall@50 >= 55.3%`.
 - **Fairness Audit:** `intercept_index_prior` reduced `75+` ECE on `strict_dev_val` from `0.0956` (uncal) → **`0.0360`** (95% CI `[0.018, 0.068]`). On `protected_holdout`, `75+` achieves `Recall@50 = 75.3%` and `ECE = 0.0575`, while `<40` (largely low-risk OB/GYN, `obs = 3.27%`) receives `7.38%` of call-list slots (`Recall@50 = 20.0%`).

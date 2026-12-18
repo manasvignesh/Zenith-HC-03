@@ -1,0 +1,2 @@
+# PDF cross-reference offsets are byte positions, including in plain-text fixtures.
+*.pdf binary

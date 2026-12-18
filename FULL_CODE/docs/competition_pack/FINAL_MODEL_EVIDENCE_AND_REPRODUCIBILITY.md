@@ -68,14 +68,16 @@ $$\text{Primary Score} = 0.4 \times \text{AUC-PR} + 0.4 \times \text{Recall@50} 
 ## 6. Clean-Room Reproducibility Commands & Checksums
 
 ```powershell
-# Reconstruct h3_prod_v1.1.0 and regenerate submission/H3_predictions.csv
+# In a disposable clone, reconstruct the model and write models/production/reconstructed_predictions.csv
 $env:PYTHONPATH = "FULL_CODE\src"
 .\.venv\Scripts\python.exe -m h3_readmission.phase2_finalize
 
-# Run independent preflight check
+# Run the exact-match release check with the original frozen bundle and built frontend
 .\.venv\Scripts\python.exe FULL_CODE\scripts\submission_preflight.py
 ```
 
-- **Production Model (`models/production/production_model.joblib`, `h3_prod_v1.1.0`):** `305e9ceae6c50e142613f7fcacff69c810954e1bbde8e3a4f1cf920257adc986` *(superseded `v1.0.0` preserved in `models/backup_v1.0.0/` at `0684f7f5f38fd3198e32f718fb006c382f9a0fbd4adaffce90659c4bf219ea7d`)*
+Follow the [setup instructions](../../../README.md#run-locally) first. Reconstruction can produce slightly different scores on another machine. Leave the committed prediction file unchanged. The [release preflight](../../reports/phase6_submission_preflight.json) records the comparison with the original model. Model binaries are excluded from the ZIP.
+
+- **Production Model (`models/production/production_model.joblib`, `h3_prod_v1.1.0`):** `305e9ceae6c50e142613f7fcacff69c810954e1bbde8e3a4f1cf920257adc986`
 - **Submission File (`submission/H3_predictions.csv`, 5,486 rows, `mean=0.12431`):** Verified via `phase3_verify_gate.py` (`max_abs_diff_vs_frozen_engine = 0.0`)
 - **Official Evaluator (`H3_30Day_Readmission_Risk/.../evaluate.py`):** `85aa5ffbd6c48e58c98b146f2dd62085fc8eca5f35473b1ae707a49c84ffbe63`

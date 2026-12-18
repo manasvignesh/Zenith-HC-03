@@ -1,6 +1,6 @@
 # ZENITH'26 HC-03 — Phase 1 Benchmark, Calibration, Ablation, Fairness & Explainability Report
 
-All results below are computed from our reproducible Phase 1 pipeline ([modeling.py](file:///C:/Users/Manas/OneDrive/Documents/Hc-03%20MVP/FULL_CODE/src/h3_readmission/modeling.py), [analysis.py](file:///C:/Users/Manas/OneDrive/Documents/Hc-03%20MVP/FULL_CODE/src/h3_readmission/analysis.py)) using the unchanged official `evaluate.py`. The **Protected Final Holdout** (`2025-03-03` to `2025-06-01`, 2,848 encounters) remained **100% sealed** throughout Phase 1.
+All results below are computed from our reproducible Phase 1 pipeline ([modeling.py](../src/h3_readmission/modeling.py), [analysis.py](../src/h3_readmission/analysis.py)) using the unchanged official `evaluate.py`. The **Protected Final Holdout** (`2025-03-03` to `2025-06-01`, 2,848 encounters) remained **100% sealed** throughout Phase 1.
 
 ---
 

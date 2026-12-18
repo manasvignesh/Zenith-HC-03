@@ -1,5 +1,5 @@
 import { PatientPreview } from "../components/PatientPreview";
-import { LiquidGauge } from "../components/reactbits/LiquidGauge";
+import { shortDiagnosisLabel } from "../components/diagnosisLabels";
 import React, { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Upload, RotateCcw } from "lucide-react";
@@ -65,10 +65,10 @@ export const PatientsPage: React.FC<{ selectedWeek: string; embedded?: boolean }
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
           <input
             className="input"
-            placeholder="Search encounter or patient ID..."
+            placeholder="Search ID, patient, or Dx..."
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-            style={{ width: 220 }}
+            style={{ width: 248 }}
           />
           <select className="select" value={weekFilter} onChange={(e) => { setWeekFilter(e.target.value); setPage(1); }} aria-label="Filter by week">
             <option value="">All 26 Test Weeks</option>
@@ -132,17 +132,15 @@ export const PatientsPage: React.FC<{ selectedWeek: string; embedded?: boolean }
           <div style={{ fontSize: 12, color: "var(--text-secondary)", marginBottom: 8 }}>
             Showing {ptsQ.data.items.length} of <strong>{ptsQ.data.total}</strong> synthetic encounters (Page {ptsQ.data.page}) · Operational risk bands are display tiers, not clinical thresholds.
           </div>
-          <div className="table-wrap">
+          <div className="table-wrap" style={{ overflowX: "auto" }}>
             <table className="clinical">
               <thead>
                 <tr>
                   <th>Encounter ID</th>
-                  <th>Patient ID</th>
-                  <th>Week</th>
-                  <th>Age/Sex</th>
-                  <th>Department</th>
-                  <th>Primary Dx</th>
+                  <th>Age / Sex &amp; Dept</th>
+                  <th>Primary Diagnosis</th>
                   <th>Risk</th>
+                  <th>Category</th>
                   <th>Primary Intervention</th>
                   <th>Flags</th>
                 </tr>
@@ -150,21 +148,34 @@ export const PatientsPage: React.FC<{ selectedWeek: string; embedded?: boolean }
               <tbody>
                 {ptsQ.data.items.map((p) => (
                   <tr key={p.encounter_id} onClick={() => setSelectedEnc(p.encounter_id)} style={{ cursor: "pointer" }}>
-                    <td className="mono" style={{ fontWeight: 600, color: "var(--teal-700)" }}>{p.encounter_id}<PatientPreview encounterId={p.encounter_id} patientId={p.patient_id} age={p.age} sex={p.sex} diagnosis={p.primary_dx_norm} department={p.department} risk={p.calibrated_risk_score} /></td>
-                    <td className="mono" style={{ fontSize: 11.5 }}>{p.patient_id}</td>
-                    <td className="mono">{p.discharge_week_start}</td>
-                    <td>{p.age} / {p.sex}</td>
-                    <td>{p.department}</td>
-                    <td className="mono">{p.primary_dx_norm}</td>
                     <td>
-                      <span className={`liquid-reading badge ${p.calibrated_risk_score >= 0.2 ? "badge-danger" : p.calibrated_risk_score >= 0.1 ? "badge-warn" : "badge-ok"}`}>
-                        <LiquidGauge value={p.calibrated_risk_score} size={30} showValue={false} tone="currentColor" />
-                        {(p.calibrated_risk_score * 100).toFixed(1)}%
-                      </span>
+                      <div className="mono" style={{ fontWeight: 600, color: "var(--mint)", display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap" }}>
+                        {p.encounter_id}
+                        <PatientPreview encounterId={p.encounter_id} patientId={p.patient_id} age={p.age} sex={p.sex} diagnosis={p.primary_dx_norm} department={p.department} risk={p.calibrated_risk_score} />
+                      </div>
+                      <div className="mono" style={{ fontSize: 11, color: "var(--ink-muted)", marginTop: 2 }}>{p.patient_id} · {p.discharge_week_start}</div>
                     </td>
                     <td>
-                      <div style={{ fontWeight: 500 }}>{p.primary_intervention}</div>
-                      {p.clinical_risk_category?.category_label && (
+                      <div style={{ fontWeight: 500 }}>{p.department}</div>
+                      <div style={{ fontSize: 11.5, color: "var(--ink-muted)", marginTop: 2 }}>{p.age}y · {p.sex}</div>
+                    </td>
+                    <td>
+                      <div style={{ fontWeight: 500 }}>{shortDiagnosisLabel(p.primary_dx_norm) || p.primary_dx_norm}</div>
+                      <div className="mono" style={{ fontSize: 11, color: "var(--ink-muted)", marginTop: 2 }}>{p.primary_dx_norm}</div>
+                    </td>
+                    <td>
+                      <div className="risk-meter" style={{ color: p.calibrated_risk_score >= 0.2 ? "var(--danger)" : p.calibrated_risk_score >= 0.1 ? "var(--warn)" : "var(--mint)" }}>
+                        <div className="risk-meter-top">
+                          <span className="risk-meter-pct">{(p.calibrated_risk_score * 100).toFixed(1)}%</span>
+                          <span className="risk-meter-tier">{p.calibrated_risk_score >= 0.2 ? "High" : p.calibrated_risk_score >= 0.1 ? "Elev" : "Low"}</span>
+                        </div>
+                        <div className="risk-meter-track">
+                          <div className="risk-meter-bar" style={{ width: `${Math.min(100, Math.max(4, p.calibrated_risk_score * 100))}%` }} />
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      {p.clinical_risk_category?.category_label ? (
                         <span
                           className={`badge ${
                             p.clinical_risk_category.category_code === "SURGICAL_OPERATION"
@@ -173,15 +184,23 @@ export const PatientsPage: React.FC<{ selectedWeek: string; embedded?: boolean }
                               ? "badge-ok"
                               : "badge-neutral"
                           }`}
-                          style={{ fontSize: 10, marginTop: 3 }}
+                          style={{ fontSize: 10.5 }}
                         >
                           {p.clinical_risk_category.category_label}
                         </span>
+                      ) : (
+                        <span style={{ color: "var(--ink-muted)", fontSize: 12 }}>—</span>
                       )}
                     </td>
+                    <td style={{ fontWeight: 500, fontSize: 12.5 }}>{p.primary_intervention}</td>
                     <td>
-                      {p.requires_escalation === 1 && <span className="badge badge-danger">Esc</span>}{" "}
-                      {p.duplicate_confidence !== "NONE" && <span className="badge badge-teal">{p.duplicate_confidence} DUP</span>}
+                      {p.requires_escalation === 1 ? (
+                        <span className="badge badge-danger">Escalation</span>
+                      ) : p.duplicate_confidence !== "NONE" ? (
+                        <span className="badge badge-teal">{p.duplicate_confidence} DUP</span>
+                      ) : (
+                        <span className="badge badge-neutral" style={{ opacity: 0.72 }}>Standard</span>
+                      )}
                     </td>
                   </tr>
                 ))}

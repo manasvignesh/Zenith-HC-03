@@ -36,7 +36,7 @@ primary_score = 0.4 * AUC_PR + 0.4 * Recall@50_weekly_mean + 0.2 * (1 - min(ECE_
 
 ## 3. Baseline Reproduction Results
 
-Reproduced independently via [baseline_repro.py](file:///C:/Users/Manas/OneDrive/Documents/Hc-03%20MVP/FULL_CODE/src/h3_readmission/baseline_repro.py) using unchanged `baseline/baseline.py` and `evaluate.py`:
+Reproduced independently via [baseline_repro.py](../src/h3_readmission/baseline_repro.py) using unchanged `baseline/baseline.py` and `evaluate.py`:
 
 | Metric | Grouped 5-Fold OOF (n=20,044) | Organizer Test-Like Val (n=5,610) |
 |---|---:|---:|
@@ -55,7 +55,7 @@ Reproduced independently via [baseline_repro.py](file:///C:/Users/Manas/OneDrive
 
 ## 4. Validation Strategy Summary
 
-Computed in [validation_splits_summary.json](file:///C:/Users/Manas/OneDrive/Documents/Hc-03%20MVP/FULL_CODE/reports/validation_splits_summary.json):
+Computed in [validation_splits_summary.json](../reports/validation_splits_summary.json):
 
 | Validation Split | Encounters | Unique Entities | Weeks | Weekly Mean Size | Unplanned Rate | Entity Overlap |
 |---|---:|---:|---:|---:|---:|---|
@@ -69,7 +69,7 @@ Computed in [validation_splits_summary.json](file:///C:/Users/Manas/OneDrive/Doc
 
 ## 5. Phase 1 ML Experimentation Framework
 
-Implemented in [experiment_framework.py](file:///C:/Users/Manas/OneDrive/Documents/Hc-03%20MVP/FULL_CODE/src/h3_readmission/experiment_framework.py):
+Implemented in [experiment_framework.py](../src/h3_readmission/experiment_framework.py):
 - **Supported families:** Logistic Regression (L2, interpretable linear benchmark), HistGradientBoosting, LightGBM, CatBoost, XGBoost, and calibrated ensembles.
 - **Pipeline guarantees:** All imputers/scalers inside `Pipeline`; `ExperimentSpec` enforces `FORBIDDEN_LEAKAGE_COLUMNS`; deterministic seeds; post-hoc calibration (`sigmoid` / `isotonic`) evaluated on `dev_val` and verified on `protected_holdout`.
 - **Phase 1 evaluation axes:** Primary score (`evaluate.py`), feature ablation, SHAP/permutation explanations for nurse-actionable drivers, and subgroup bias audit (`age_band`, `sex`, `payer_type`).

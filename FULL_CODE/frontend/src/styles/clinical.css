@@ -3,69 +3,95 @@
 @import "@fontsource-variable/jetbrains-mono/index.css";
 
 :root {
-  color-scheme: dark;
-  --hero-cream: #f8f6ef;
-  --hero-paper: #fffdf7;
+  color-scheme: light;
+  --hero-cream: #f6f7f5;
+  --hero-paper: #ffffff;
   --hero-oat: #f1d78d;
   --hero-peach: #f6c6b1;
   --hero-sage: #c2dacb;
   --hero-sky: #cddce5;
-  --hero-ink: #222923;
-  --hero-charcoal: #29382e;
-  --hero-accent: #36564b;
-  --hero-muted: #62685a;
-  --hero-line: #ddd7ca;
-  --font-sans: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+  --hero-ink: #0f1d17;
+  --hero-charcoal: #0f5247;
+  --hero-accent: #0f5247;
+  --hero-muted: #5d6c64;
+  --hero-line: #e1e5e1;
+  --font-sans: "Plus Jakarta Sans Variable", system-ui, -apple-system, sans-serif;
   --font-display: "Space Grotesk Variable", var(--font-sans);
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
-  --canvas: #232521;
-  --surface: #2d302a;
-  --raised: #383b33;
-  --line: #45493e;
-  --ink: #f5f1e6;
-  --secondary: #e0dece;
-  --muted: #c0bfb0;
-  --mint: var(--hero-sage);
-  --on-mint: var(--hero-ink);
-  --danger: #fda4af;
-  --warn: #edbc74;
-  --chart-teal: #a7c5b1;
-  --chart-blue: var(--hero-sky);
-  --chart-violet: var(--hero-oat);
-  --chart-red: #df8f95;
-  --chart-grid: #504f46;
+  --canvas: #f6f7f5;
+  --surface: #ffffff;
+  --raised: #eef1ee;
+  --line: #e1e5e1;
+  --ink: #0f1d17;
+  --secondary: #3f4e47;
+  --muted: #64736b;
+  --mint: #0f5247;
+  --on-mint: #ffffff;
+  --danger: #b43e2e;
+  --warn: #9a6012;
+  --chart-teal: #1d6f62;
+  --chart-blue: #2f5f82;
+  --chart-violet: #8c5e3c;
+  --chart-red: #b43e2e;
+  --chart-grid: #e4e8e4;
   --chart-axis: var(--muted);
-  --chrome: linear-gradient(180deg, #f8f6ef, #c7c6b5);
-  --glass: linear-gradient(155deg, #34372f, #2d302a);
-  --metric: var(--glass);
-  --shadow-elevated: 0 12px 40px #0006;
-  --sharp-line: #64685a;
+  --chrome: linear-gradient(180deg, #0f1d17, #1c3a32);
+  --glass: #ffffff;
+  --metric: #ffffff;
+  --shadow-elevated: 0 1px 2px rgba(15, 29, 23, 0.04), 0 10px 28px -12px rgba(15, 29, 23, 0.09);
+  --sharp-line: #cbd2cc;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #121715;
+  --surface: #19201d;
+  --raised: #222b27;
+  --line: #2d3833;
+  --ink: #f1f4f2;
+  --secondary: #cfd7d2;
+  --muted: #93a199;
+  --mint: #64c4a8;
+  --on-mint: #091612;
+  --danger: #f08a7e;
+  --warn: #f0bc70;
+  --chart-teal: #64c4a8;
+  --chart-blue: #7eb0d5;
+  --chart-violet: #e5b880;
+  --chart-red: #e88378;
+  --chart-grid: #29332e;
+  --chart-axis: var(--muted);
+  --chrome: linear-gradient(180deg, #f1f4f2, #b9c5be);
+  --glass: #19201d;
+  --metric: #19201d;
+  --shadow-elevated: 0 12px 40px rgba(0, 0, 0, 0.42);
+  --sharp-line: #3e4d46;
 }
 
 :root[data-theme="light"], .staff-login {
   color-scheme: light;
-  --canvas: var(--hero-cream);
-  --surface: var(--hero-paper);
-  --raised: #f0eadd;
-  --line: var(--hero-line);
-  --ink: var(--hero-ink);
-  --secondary: #444d43;
-  --muted: var(--hero-muted);
-  --mint: var(--hero-accent);
-  --on-mint: var(--hero-paper);
-  --danger: #b3273b;
-  --warn: #875305;
-  --chart-teal: #48746a;
-  --chart-blue: #456986;
-  --chart-violet: #99653f;
-  --chart-red: #b55565;
-  --chart-grid: #e2dbcb;
+  --canvas: #f6f7f5;
+  --surface: #ffffff;
+  --raised: #eef1ee;
+  --line: #e1e5e1;
+  --ink: #0f1d17;
+  --secondary: #3f4e47;
+  --muted: #64736b;
+  --mint: #0f5247;
+  --on-mint: #ffffff;
+  --danger: #b43e2e;
+  --warn: #9a6012;
+  --chart-teal: #1d6f62;
+  --chart-blue: #2f5f82;
+  --chart-violet: #8c5e3c;
+  --chart-red: #b43e2e;
+  --chart-grid: #e4e8e4;
   --chart-axis: var(--muted);
-  --chrome: linear-gradient(180deg, #222923, #475247);
-  --glass: linear-gradient(160deg, var(--hero-paper), #f4efe3);
-  --metric: var(--glass);
-  --shadow-elevated: 0 8px 24px #473a231a;
-  --sharp-line: #c9c2b4;
+  --chrome: linear-gradient(180deg, #0f1d17, #1c3a32);
+  --glass: #ffffff;
+  --metric: #ffffff;
+  --shadow-elevated: 0 1px 2px rgba(15, 29, 23, 0.04), 0 10px 28px -12px rgba(15, 29, 23, 0.09);
+  --sharp-line: #cbd2cc;
 }
 
 :root, .staff-login {
@@ -517,23 +543,34 @@ table.clinical tbody tr:hover, table.clinical tr.selected-row { background: var(
   .landing .grid-2 > * { min-width: 0; }
 }
 
-.staff-login { position: relative; isolation: isolate; background: white; overflow: clip; }
-.login-crowd {
-  position: absolute; inset: auto 0 0; z-index: -1; display: flex;
-  justify-content: center; align-items: flex-end; pointer-events: none;
+.staff-login {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(circle at 12% 10%, rgba(15, 82, 71, 0.06), transparent 40%),
+    radial-gradient(circle at 88% 88%, rgba(47, 95, 130, 0.06), transparent 42%),
+    radial-gradient(rgba(15, 29, 23, 0.035) 1px, transparent 0) 0 0 / 24px 24px,
+    #f6f7f5;
+  overflow: auto;
 }
-.login-crowd span {
-  flex: none; width: max(90px,7vw); aspect-ratio: 240/324; margin-inline: -.35vw;
-  background: url(/images/peeps/all-peeps.png) no-repeat; background-size: 1500% 700%;
-}
-.login-crowd span:nth-child(odd) { width: max(115px,8vw); }
-.login-content, .login-crowd span { animation: hc03FadeUp .7s cubic-bezier(.16,1,.3,1) backwards; }
+.login-crowd { display: none; }
 .staff-login .glass-panel {
-  background: #fffffff2; border: 1px solid #0000001a; border-radius: 24px;
-  backdrop-filter: blur(12px); box-shadow: 0 20px 70px #0000000d;
+  background: #ffffff;
+  border: 1px solid #e1e5e1;
+  border-radius: 18px;
+  box-shadow: 0 1px 2px rgba(15, 29, 23, 0.04), 0 16px 40px -20px rgba(15, 29, 23, 0.12);
 }
-.staff-login .btn.btn-primary, .staff-login .btn.btn-primary:hover:enabled { border-color: var(--hero-charcoal); background: var(--hero-charcoal); color: var(--hero-paper); min-height: 48px; border-radius: 12px; }
-.staff-login .input { min-height: 46px; background: #fafafa; }
+.staff-login .btn.btn-primary,
+.staff-login .btn.btn-primary:hover:enabled {
+  border-color: #0f5247;
+  background: #0f5247;
+  color: #ffffff;
+  min-height: 46px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+.staff-login .btn.btn-primary:hover:enabled { background: #0a3d35; border-color: #0a3d35; }
+.staff-login .input { min-height: 44px; background: #fbfcfb; border-color: #d6dcd7; border-radius: 10px; }
 .staff-login button.glass-subtle:hover { border-color: var(--mint); }
 @media (max-width: 1150px) { .staff-login .login-content { padding-bottom: 128px; } }
 @media (max-width: 580px) {

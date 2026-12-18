@@ -1,155 +1,452 @@
-/* Water-inspired styling is scoped to authenticated staff and sign-in. */
-.app-shell, .staff-login {
-  --liquid-edge: color-mix(in srgb,var(--mint) 19%,var(--line));
-  --liquid-glint: #ffffff24;
-  --liquid-card: linear-gradient(148deg,color-mix(in srgb,var(--surface) 83%,var(--chart-teal)) 0%,var(--surface) 34%,color-mix(in srgb,var(--surface) 97%,var(--mint)) 100%);
-  --liquid-shadow: 0 12px 35px #030c1520, inset 0 1px 1px var(--liquid-glint), inset 0 -1px 1px #0000000d;
-  --liquid-accent: color-mix(in srgb,var(--mint) 12%,transparent);
-  isolation: isolate;
+/* Refined Clinical Editorial polish — replaces legacy jelly/pebble surfaces. */
+.app-shell {
+  --plate: #fbfcfb;
+  --selected: #e7f1ee;
+  --depth: 0 1px 2px rgba(15, 29, 23, 0.04), 0 8px 24px -14px rgba(15, 29, 23, 0.08);
+  background:
+    radial-gradient(rgba(15, 29, 23, 0.03) 1px, transparent 0) 0 0 / 24px 24px,
+    var(--canvas);
 }
-[data-theme=light] .app-shell,.staff-login {
-  --liquid-glint: #ffffffed;
-  --liquid-card: linear-gradient(150deg,var(--surface) 32%,var(--canvas) 100%);
-  --liquid-shadow: 0 10px 28px #63583e13, inset 0 1px 1px white, inset 0 -1px 1px #63583e10;
+[data-theme="dark"] .app-shell {
+  --plate: #161d1a;
+  --selected: #1f332c;
+  --depth: 0 8px 24px rgba(0, 0, 0, 0.3);
+  background: var(--canvas);
 }
-.liquid-atmosphere {
-  position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
-  background: radial-gradient(ellipse 75% 52% at 85% 0%, color-mix(in srgb,var(--hero-oat) 10%,transparent), transparent 75%),
-    radial-gradient(ellipse 70% 60% at 40% 100%, color-mix(in srgb,var(--hero-sage) 9%,transparent), transparent 70%), var(--canvas);
+
+/* Remove wobbly organic radii and corner blob pseudo-elements */
+.app-shell :is(.panel, .glass-panel, .kpi-card, .table-wrap, .nurse-focus) {
+  border-radius: 14px !important;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--depth);
 }
-[data-theme=light] .liquid-atmosphere,.staff-login .liquid-atmosphere {
-  background: radial-gradient(ellipse 77% 62% at 92% -15%,color-mix(in srgb,var(--hero-oat) 35%,transparent), transparent 75%),
-    radial-gradient(ellipse 80% 60% at 28% 98%,color-mix(in srgb,var(--hero-sage) 38%,transparent), transparent 72%), var(--canvas);
+.app-shell .kpi-card {
+  position: relative;
+  overflow: hidden;
+  padding: 18px 20px;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
 }
+.app-shell .kpi-card::before,
+.app-shell .kpi-card::after,
+.app-shell .nav-highlight::before {
+  display: none !important;
+  content: none !important;
+}
+.app-shell .kpi-card:hover {
+  border-color: var(--sharp-line);
+  box-shadow: 0 1px 2px rgba(15, 29, 23, 0.05), 0 12px 28px -12px rgba(15, 29, 23, 0.12);
+}
+
+/* Executive Sidebar & Topbar */
 .app-shell .sidebar {
-  background: linear-gradient(153deg,color-mix(in srgb,var(--plate) 94%,var(--hero-oat)),var(--plate) 45%);
-  border-right:1px solid var(--liquid-edge);
-  box-shadow: inset -1px 0 var(--liquid-glint), 7px 0 24px #05212a0c;
+  background: var(--plate);
+  border-right: 1px solid var(--line);
 }
-.app-shell .topbar { background:color-mix(in srgb,var(--plate) 87%,var(--canvas)); border-bottom-color:var(--liquid-edge); }
-.app-shell .sidebar .nav-link { border-radius:20px 15px 18px 14px; }
+.app-shell .sidebar .sidebar-nav .nav-link {
+  border-radius: 9px;
+  padding: 9px 11px;
+  font-weight: 500;
+  font-size: 13px;
+}
 .app-shell .nav-highlight {
-  border-radius:inherit;
-  background:linear-gradient(155deg,color-mix(in srgb,var(--selected) 83%,var(--mint)),var(--selected) 70%);
-  border:1px solid var(--liquid-edge); box-shadow:inset 0 1px 1px var(--liquid-glint),0 5px 14px #514c3618;
+  background: var(--selected);
+  border-radius: 9px;
+  box-shadow: none;
 }
-.app-shell .nav-link.active::after { width:8px; height:8px; box-shadow:0 0 0 3px var(--liquid-accent),0 0 11px color-mix(in srgb,var(--mint) 40%,transparent); }
-.app-shell :is(.panel,.glass-panel,.kpi-card,.table-wrap,.nurse-focus),.staff-login .role-card {
-  border-radius:24px 19px 23px 19px;
-  border-color:var(--liquid-edge);
-  box-shadow:var(--liquid-shadow);
+.app-shell .sidebar .sidebar-nav .nav-link.active {
+  color: var(--mint);
+  font-weight: 650;
 }
-.app-shell :is(.panel,.glass-panel,.kpi-card,.nurse-focus),.staff-login .role-card {
-  background-image:var(--liquid-card);
-  transition:box-shadow .23s,border-color .23s,background-color .23s;
+.app-shell .topbar {
+  background: rgba(251, 252, 251, 0.88);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
 }
-.app-shell .kpi-card { --tile-pebble: var(--hero-oat); position:relative; isolation:isolate; overflow:hidden; }
-.app-shell .kpi-card:nth-child(4n + 2) { --tile-pebble: var(--hero-peach); }
-.app-shell .kpi-card:nth-child(4n + 3) { --tile-pebble: var(--hero-sky); }
-.app-shell .kpi-card:nth-child(4n) { --tile-pebble: var(--hero-sage); }
-.app-shell .kpi-card::before {
-  content:""; display:block; position:absolute; pointer-events:none; z-index:-1;
-  top:-36px; right:-16px; width:110px; height:86px;
-  border-radius:48% 52% 58% 42%; transform:rotate(22deg);
-  background:linear-gradient(160deg,color-mix(in srgb,var(--tile-pebble) 48%,transparent),transparent);
-  border:1px solid color-mix(in srgb,var(--tile-pebble) 20%,transparent);
+[data-theme="dark"] .app-shell .topbar {
+  background: rgba(22, 29, 26, 0.9);
 }
-.app-shell .priority-tiers button.kpi-card::before { background:radial-gradient(ellipse at 45% 80%,color-mix(in srgb,var(--tier) 16%,transparent),transparent 80%); border-color:color-mix(in srgb,var(--tier) 12%,transparent); }
-.app-shell :is(.btn,.segmented-btn),.staff-login :is(.btn,.role-card) {
-  border-radius:16px 19px 16px 19px;
-  box-shadow:inset 0 1px 1px var(--liquid-glint),0 3px 6px #063a3a12;
-  position:relative;
+
+/* Extra bottom clearance so fixed guide button never overlaps table buttons */
+.app-shell .page-body {
+  padding-bottom: 96px;
 }
-[data-theme=light] .app-shell .btn.btn-primary,
-[data-theme=light] body:has(.app-shell) .modal-center .btn.btn-primary {
-  background-color:var(--hero-charcoal); border-color:var(--hero-charcoal);
+
+/* Crisp geometric buttons — FIX invisible dark-text-on-dark-green active tab bug */
+.app-shell :is(.btn, .segmented-btn),
+.staff-login :is(.btn, .role-card) {
+  border-radius: 9px !important;
+  box-shadow: none;
 }
-.app-shell .btn-primary,.staff-login .credentials .btn-primary {
-  background-image:linear-gradient(166deg,#ffffff24 0%,transparent 45%,#25261915 100%);
-  box-shadow:inset 0 1px 1px #ffffff55,inset 0 -2px 3px #0a342a24,0 5px 12px #473e2823;
+.app-shell .btn-primary,
+.app-shell .btn.btn-primary,
+.app-shell .section-navigation .btn.btn-primary,
+.app-shell .section-navigation button[aria-pressed="true"],
+[data-theme="light"] .app-shell .btn.btn-primary,
+[data-theme="light"] body:has(.app-shell) .modal-center .btn.btn-primary,
+body:has(.app-shell) .modal-center .btn.btn-primary {
+  background: var(--mint) !important;
+  border-color: var(--mint) !important;
+  color: var(--on-mint) !important;
+  box-shadow: 0 1px 2px rgba(15, 29, 23, 0.14) !important;
 }
-.app-shell .btn-primary:hover:enabled { background-image:linear-gradient(166deg,#ffffff35,transparent 70%); }
-.app-shell :is(.input,.select,textarea),.staff-login .input {
-  border-radius:14px; border-color:var(--liquid-edge);
-  box-shadow:inset 0 2px 5px #0a273015;
+.app-shell .btn.btn-primary:hover:enabled,
+[data-theme="light"] .app-shell .btn.btn-primary:hover:enabled {
+  filter: brightness(1.06);
+  background: var(--mint) !important;
+  color: var(--on-mint) !important;
+}
+.app-shell .btn.btn-primary svg,
+.app-shell .section-navigation button[aria-pressed="true"] svg {
+  color: var(--on-mint) !important;
+}
+
+/* Sub-tab navigation strip (/registration) */
+.app-shell .section-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.app-shell .section-navigation > div {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 12px;
+  background: var(--raised);
+  border: 1px solid var(--line);
+}
+.app-shell .section-navigation .btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--secondary);
+  font-weight: 600;
+}
+.app-shell .section-navigation .btn:hover:not(.btn-primary) {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+  transform: none;
+}
+
+/* Inputs & Segmented controls */
+.app-shell :is(.input, .select, textarea),
+.staff-login .input {
+  border-radius: 9px !important;
+  border-color: var(--sharp-line);
+  background: var(--surface);
+  box-shadow: none;
 }
 .app-shell .segmented {
-  border-radius:20px; background:color-mix(in srgb,var(--raised) 90%,var(--chart-teal));
-  border-color:var(--liquid-edge); box-shadow:inset 0 3px 7px #09363115;
+  border-radius: 11px;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  box-shadow: none;
+  padding: 3px;
+}
+.app-shell .segmented-btn {
+  border-radius: 8px !important;
+  font-size: 12.5px;
 }
 .app-shell .segmented-btn.active {
-  background:linear-gradient(160deg,var(--surface),color-mix(in srgb,var(--surface) 88%,var(--mint)));
-  border-radius:15px; box-shadow:inset 0 1px 1px var(--liquid-glint),0 4px 12px #075d5024;
-}
-.app-shell .badge { border-radius:999px; box-shadow:inset 0 1px 0 #ffffff17; }
-.app-shell .clinical th { background:color-mix(in srgb,var(--raised) 95%,var(--chart-teal)); }
-.app-shell .clinical tbody tr:is(:hover,:focus-within) { background:color-mix(in srgb,var(--selected) 70%,var(--surface)); }
-.app-shell .outreach { border-radius:29px 20px 28px 20px; box-shadow:var(--liquid-shadow); }
-.app-shell .liquid-gauge { box-shadow:inset 0 0 0 3px var(--surface),inset 0 -10px 17px color-mix(in srgb,var(--liquid) 22%,transparent),0 3px 10px #030f181a; }
-.app-shell .pdf-target { border-radius:26px 19px 25px 18px; background-image:radial-gradient(ellipse at 50% 0%,var(--liquid-accent),transparent 70%); }
-body:has(.app-shell) .modal-center, .patient-preview {
-  border-radius:28px 24px 30px 22px;
-  border:1px solid color-mix(in srgb,var(--mint) 26%,var(--line));
-  box-shadow:0 26px 90px #04161f60,inset 0 1px 1px #ffffff24;
-}
-body:has(.app-shell) .modal-center-backdrop { backdrop-filter:none; }
-.staff-login .glass-panel { border-radius:30px 24px 30px 24px; box-shadow:var(--liquid-shadow); border-color:var(--liquid-edge); }
-.liquid-gesture-layer { position:fixed; inset:0; overflow:hidden; z-index:150; pointer-events:none; }
-.liquid-touch-ripple {
-  position:absolute; display:block; width:36px; height:36px; margin:-18px 0 0 -18px;
-  border:1px solid #bed8c5; border-radius:50%; box-shadow:0 0 9px #c2dacb65,inset 0 0 10px #f1d78d3d;
-  transform-origin:center; pointer-events:none;
-}
-[data-theme=light] .liquid-touch-ripple { border-color:#676f4c; box-shadow:0 0 9px #676f4c50; }
-@media(max-width:760px) {
-  .app-shell :is(.panel,.kpi-card,.table-wrap,.nurse-focus) { border-radius:19px 15px 20px 16px; }
-}
-@media(prefers-reduced-motion:reduce) { .liquid-gesture-layer { display:none; } }
-
-/* A second soft wave inside the selected pill and the metric surfaces. */
-.app-shell .nav-highlight::before {
-  content:""; position:absolute; inset:auto -8% -8% -8%; height:58%; border-radius:45% 55% 40% 50% / 50% 75% 25% 60%;
-  background:linear-gradient(90deg,color-mix(in srgb,var(--mint) 9%,transparent),color-mix(in srgb,var(--mint) 22%,transparent));
-  box-shadow:inset 0 1px 1px #a4ffdc33;
-}
-.app-shell .nav-highlight { overflow:hidden; }
-.app-shell .kpi-card::after {
-  content:""; position:absolute; z-index:-1; pointer-events:none;
-  left:-8%; right:-8%; height:35px; bottom:-16px; display:block; margin:0; mask-image:none;
-  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--tile-pebble) 42%,transparent),transparent);
-  border-radius:45% 48% 0 0 / 45% 65% 0 0;
-  box-shadow:inset 0 1px 1px #a4ffdc24;
-}
-.app-shell .priority-tiers button.kpi-card::after {
-  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--tier) 17%,transparent),transparent);
-}
-@keyframes jelly-pool {
-  0%,100% { transform:translateX(-3%) rotate(-1deg); border-radius:45% 48% 0 0 / 45% 65% 0 0; }
-  50% { transform:translateX(3%) rotate(1deg); border-radius:58% 37% 0 0 / 36% 80% 0 0; }
-}
-@media(prefers-reduced-motion:no-preference) {
-  .app-shell .kpi-card:is(:hover,:focus-within)::after { animation:jelly-pool 2.8s ease-in-out infinite; }
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 2px rgba(15, 29, 23, 0.06);
 }
 
-/* The anatomy and call-review portals share the material styling with the workspace. */
-body:has(.app-shell) :is(.modal-center,.patient-preview) {
-  --dialog-edge:color-mix(in srgb,var(--mint) 21%,var(--line));
-  --dialog-glint:#ffffff1b;
-  background-image:linear-gradient(145deg,color-mix(in srgb,var(--surface) 95%,var(--mint)),var(--surface) 38%);
+/* Dark Forest Executive Outreach Hero on /dashboard */
+.app-shell .outreach.outreach-executive {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.9fr);
+  gap: 28px;
+  align-items: center;
+  padding: 26px 30px;
+  border-radius: 16px !important;
+  background: linear-gradient(135deg, #0d261f 0%, #14382f 58%, #184237 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #f4f7f5;
+  box-shadow: 0 16px 36px -18px rgba(13, 38, 31, 0.45);
 }
-[data-theme=light] body:has(.app-shell) :is(.modal-center,.patient-preview) { --dialog-glint:#fff; }
-body:has(.app-shell) .modal-center :is(.panel,.glass-subtle,.glass-accent,.anatomy-focus),.patient-preview .preview-diagnosis {
-  border-radius:20px 16px 19px 16px;
-  box-shadow:inset 0 1px 0 var(--dialog-glint);
+.app-shell .outreach-executive .outreach-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 600 10.5px/1 var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8fd4be;
+  margin-bottom: 10px;
 }
-body:has(.app-shell) .modal-center :is(.btn,.input,.select,textarea),.patient-preview .preview-heading button {
-  border-radius:14px 17px 14px 17px;
-  border-color:var(--dialog-edge);
-  box-shadow:inset 0 1px 0 var(--dialog-glint),0 3px 8px #073e3a0d;
+.app-shell .outreach-executive h2 {
+  margin: 0 0 6px;
+  font: 700 clamp(24px, 2.3vw, 31px)/1.12 var(--font-display);
+  letter-spacing: -0.03em;
+  color: #ffffff;
 }
-body:has(.app-shell) .modal-center .btn-primary {
-  background-image:linear-gradient(160deg,#ffffff24,transparent 50%,#25261915);
-  border-color:var(--mint); box-shadow:inset 0 1px 1px #ffffff55,0 4px 9px #473e2823;
+.app-shell .outreach-executive p {
+  margin: 0 0 18px;
+  font-size: 13.5px;
+  color: rgba(244, 247, 245, 0.78);
 }
-body:has(.app-shell) .modal-center .anatomy-focus__view-switch { border-radius:17px; }
-body:has(.app-shell) .modal-center .anatomy-focus__view-switch button { border-radius:12px; }
+.app-shell .outreach-executive .outreach-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.app-shell .outreach-executive .btn-primary {
+  background: #ffffff !important;
+  border-color: #ffffff !important;
+  color: #0d261f !important;
+}
+.app-shell .outreach-executive .btn-primary svg {
+  color: #0d261f !important;
+}
+.app-shell .outreach-executive .btn:not(.btn-primary) {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+.outreach-meter-card {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.outreach-meter-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 12px;
+  color: rgba(244, 247, 245, 0.8);
+}
+.outreach-meter-head strong {
+  font: 700 18px/1 var(--font-display);
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+.outreach-meter-bar {
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+  display: flex;
+  gap: 2px;
+}
+.outreach-meter-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #5cc2a4, #a7ebd5);
+  transition: width 0.5s ease;
+}
+.outreach-meter-meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  font-size: 11px;
+  color: rgba(244, 247, 245, 0.72);
+}
+.outreach-meter-meta strong {
+  display: block;
+  font: 600 13.5px/1.3 var(--font-mono);
+  color: #ffffff;
+}
+@media (max-width: 960px) {
+  .app-shell .outreach.outreach-executive {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 20px;
+  }
+}
+
+/* Clean KPI Card Icon Chips & Precision Risk Bars */
+.kpi-head-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.kpi-icon-chip {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: var(--raised);
+  color: var(--mint);
+  flex-shrink: 0;
+}
+.kpi-icon-chip.is-danger { background: var(--danger-bg); color: var(--danger); }
+.kpi-icon-chip.is-warn { background: var(--warn-bg); color: var(--warn); }
+
+.risk-meter {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 92px;
+}
+.risk-meter-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+}
+.risk-meter-pct {
+  font: 700 13.5px/1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.risk-meter-tier {
+  font: 600 10px/1 var(--font-sans);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.85;
+}
+.risk-meter-track {
+  height: 5px;
+  width: 100%;
+  border-radius: 999px;
+  background: var(--raised);
+  overflow: hidden;
+}
+.risk-meter-bar {
+  height: 100%;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+/* Tables */
+.app-shell .clinical th {
+  background: #f2f4f2;
+  font: 600 10.5px/1.2 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+[data-theme="dark"] .app-shell .clinical th {
+  background: #1f2724;
+}
+.app-shell .clinical tbody tr:is(:hover, :focus-within) {
+  background: color-mix(in srgb, var(--selected) 58%, var(--surface));
+}
+.app-shell .badge {
+  border-radius: 6px;
+  box-shadow: none;
+  font-weight: 600;
+}
+
+/* Clean PDF dropzone */
+.app-shell .pdf-target {
+  border-radius: 14px !important;
+  border: 1.5px dashed #b2c4bc;
+  background: linear-gradient(180deg, #fafcfb 0%, #f1f5f3 100%);
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+.app-shell .pdf-target:hover {
+  border-color: var(--mint);
+  background: #edf5f2;
+}
+[data-theme="dark"] .app-shell .pdf-target {
+  border-color: #364740;
+  background: #1d2622;
+}
+
+/* Modals */
+body:has(.app-shell) .modal-center,
+.patient-preview {
+  border-radius: 16px !important;
+  border: 1px solid var(--line);
+  box-shadow: 0 24px 80px rgba(10, 22, 17, 0.28);
+  background: var(--surface);
+}
+body:has(.app-shell) .modal-center-backdrop {
+  backdrop-filter: blur(4px);
+}
+.liquid-atmosphere,
+.liquid-gesture-layer { display: none !important; }
+
+/* Staff palette. Keep severity, warning and success colors independent of navigation. */
+[data-theme="light"] .app-shell,
+.app-shell {
+  --canvas: #f2f6ff;
+  --plate: #fcfdff;
+  --ink: #172d52;
+  --secondary: #374e73;
+  --muted: #536686;
+  --line: #dce4f2;
+  --raised: #edf3fc;
+  --selected: #dce8ff;
+  --mint: #2250bc;
+  --on-mint: white;
+  --chart-blue: #325fe0;
+  --chart-teal: #008878;
+  --chart-violet: #8652c9;
+  --depth: 0 3px 12px #223f7909, 0 1px 2px #223f7908;
+  background: var(--canvas);
+}
+[data-theme="dark"] .app-shell {
+  --canvas: #10192b;
+  --surface: #18253c;
+  --plate: #142139;
+  --raised: #21324f;
+  --selected: #273f69;
+  --line: #334762;
+  --ink: #f4f8ff;
+  --secondary: #c8d7ef;
+  --muted: #a8bcd9;
+  --mint: #9dbdff;
+  --on-mint: #10244a;
+  --chart-blue: #8bacff;
+  --chart-teal: #61dcc7;
+  --chart-violet: #c9a6ff;
+}
+.app-shell .topbar { background: var(--plate); }
+.app-shell .sidebar .sidebar-nav .nav-link.active {
+  background: var(--selected);
+  box-shadow: inset 3px 0 var(--mint);
+}
+.app-shell .sidebar .sidebar-nav .nav-link:not(.active):hover { background: var(--raised); }
+.app-shell .sidebar-brand-title, .app-shell .section-icon { color: var(--mint); }
+.app-shell .clinical thead th { background: var(--raised); }
+.app-shell .segmented .segmented-btn.active { background: var(--selected); color: var(--mint); }
+.app-shell .outreach.outreach-executive {
+  background:
+    radial-gradient(ellipse 40% 135% at 106% 126%, #56d8c74d 0 60%, transparent 60.6%),
+    radial-gradient(ellipse 38% 120% at 85% -48%, #759aff55 0 76%, transparent 76.6%),
+    linear-gradient(112deg, #17377f, #2356c4 62%, #17689b);
+  box-shadow: 0 14px 28px -18px #2146ab91;
+}
+.app-shell .outreach-meter-card { background: #10276070; border-color: #caddff55; }
+.app-shell .outreach-meter-fill { background: linear-gradient(90deg,#4addcd,#acf5df); }
+.app-shell .outreach.outreach-executive .outreach-actions .btn-primary {
+  color: #192e54 !important;
+  background: #ffda86 !important;
+  border-color: #ffda86 !important;
+}
+.app-shell .outreach.outreach-executive .outreach-actions .btn-primary svg { color: inherit !important; }
+.app-shell .grid-kpi .kpi-card { --wash: #70a1ff; }
+.app-shell .grid-kpi .kpi-card:nth-child(4n+2) { --wash: #ff9978; }
+.app-shell .grid-kpi .kpi-card:nth-child(4n+3) { --wash: #faca56; }
+.app-shell .grid-kpi .kpi-card:nth-child(4n) { --wash: #54d7be; }
+.app-shell .grid-kpi .kpi-card {
+  background: linear-gradient(115deg, color-mix(in srgb, var(--wash) 22%, var(--surface)), color-mix(in srgb, var(--wash) 6%, var(--surface)));
+  border-color: color-mix(in srgb, var(--wash) 38%, var(--line));
+}
+.app-shell .grid-kpi .kpi-card .kpi-icon-chip:not(.is-danger) {
+  background: color-mix(in srgb, var(--wash) 41%, var(--surface));
+  color: var(--ink);
+}
+.app-shell .priority-tiers .kpi-card:first-child { border-top-color: var(--danger); }
+.app-shell .priority-tiers .kpi-card:nth-child(2) { border-top-color: var(--warn); }
+.app-shell .priority-tiers .kpi-card:nth-child(3) { border-top-color: var(--chart-teal); }
+.app-shell .pdf-target { background: var(--raised); border-color: var(--mint); }
+.app-shell .pdf-target:hover { background: var(--selected); }
+.app-shell main.page-body { padding-bottom: 94px; }

@@ -3,10 +3,10 @@
 ---
 
 ## 1. Phase 3 Corrections Applied Prior to Integration
-1. **Pharmacist Unavailability Safeguard:** In [interventions.py](file:///C:/Users/Manas/OneDrive/Documents/Hc-03%20MVP/FULL_CODE/src/h3_readmission/interventions.py), [prioritization.py](file:///C:/Users/Manas/OneDrive/Documents/Hc-03%20MVP/FULL_CODE/src/h3_readmission/prioritization.py), and [service.py](file:///C:/Users/Manas/OneDrive/Documents/Hc-03%20MVP/FULL_CODE/src/h3_readmission/api/service.py), pharmacist medication reconciliation (`RULE-INT-002`) is **never** reassigned to nurses when the pharmacist is unavailable; instead it is routed to `pharmacist` with `status = "deferred"` and `deferred_reason = "Pharmacist unavailable — deferred pending pharmacist review"`.
+1. **Pharmacist Unavailability Safeguard:** In [interventions.py](../src/h3_readmission/interventions.py), [prioritization.py](../src/h3_readmission/prioritization.py), and [service.py](../src/h3_readmission/api/service.py), pharmacist medication reconciliation (`RULE-INT-002`) is **never** reassigned to nurses when the pharmacist is unavailable; instead it is routed to `pharmacist` with `status = "deferred"` and `deferred_reason = "Pharmacist unavailable — deferred pending pharmacist review"`.
 2. **Selected vs Contacted & Tasks vs Patients:** `staff_workload` separates `selected_for_outreach` from `patients_contacted_simulated` and `total_tasks_including_secondary`.
 3. **Literature-Informed Attribution:** All intervention rules carry `evidence_source = "Literature-informed (Project RED / Coleman CTI); requires independent clinician validation"`.
-4. **Manifest Checksum Fix:** [engine.py](file:///C:/Users/Manas/OneDrive/Documents/Hc-03%20MVP/FULL_CODE/src/h3_readmission/engine.py) `load()` preserves `artifact_sha256` from `manifest.json`.
+4. **Manifest Checksum Fix:** [engine.py](../src/h3_readmission/engine.py) `load()` preserves `artifact_sha256` from `manifest.json`.
 
 ---
 
@@ -16,7 +16,7 @@
   - `api/auth.py`: Environment-configured staff roles + HMAC-SHA256 bearer tokens + RBAC (`care_coordinator`, `nurse`, `pharmacist`, `clinical_reviewer`, `admin`).
   - `api/storage.py`: SQLite WAL-mode database (`FULL_CODE/data/h3_app.db`) with indexed `encounters_index`, `shap_cache`, `worklists`, `interventions` (optimistic locking via `version`), `care_cases`, `config_snapshots`, and SHA-256 hash-chained `audit_log`.
   - `api/service.py`: `H3ApplicationService` orchestrating startup validation, model loading, cache invalidation (`model_sha256:config_version`), lazy TreeSHAP computation, and CDS workflows.
-  - `api/app.py`: 26 versioned `/api/v1/*` endpoints ([openapi_v1.json](file:///C:/Users/Manas/OneDrive/Documents/Hc-03%20MVP/FULL_CODE/reports/openapi_v1.json)).
+  - `api/app.py`: 26 versioned `/api/v1/*` endpoints ([openapi_v1.json](../reports/openapi_v1.json)).
 
 ---
 
@@ -31,7 +31,7 @@
 
 ---
 
-## 4. Performance Benchmarks ([phase4_api_benchmark.json](file:///C:/Users/Manas/OneDrive/Documents/Hc-03%20MVP/FULL_CODE/reports/phase4_api_benchmark.json))
+## 4. Performance Benchmarks ([phase4_api_benchmark.json](../reports/phase4_api_benchmark.json))
 
 | Operation | Measured Latency |
 |---|---:|
@@ -54,6 +54,6 @@
 ---
 
 ## 6. Frontend Integration Contracts (Phase 5)
-- **OpenAPI spec:** [openapi_v1.json](file:///C:/Users/Manas/OneDrive/Documents/Hc-03%20MVP/FULL_CODE/reports/openapi_v1.json)
+- **OpenAPI spec:** [openapi_v1.json](../reports/openapi_v1.json)
 - **Auth header:** `Authorization: Bearer <access_token>` from `POST /api/v1/auth/login`.
 - **Operational Risk Bands (display only):** `high >= 0.20`, `moderate [0.10, 0.20)`, `low < 0.10` (documented as non-clinical operational display tiers).

@@ -85,6 +85,36 @@ export const RiskSpectrumBar: React.FC<{
   );
 };
 
+/** Minimal precision SVG risk gauge matching CapacityRing */
+export const RiskPrecisionRing: React.FC<{ value: number; size?: number }> = ({ value, size = 60 }) => {
+  const pct = Math.max(0, Math.min(1, value || 0));
+  const r = 24;
+  const circ = 2 * Math.PI * r;
+  const offset = circ * (1 - pct);
+  const stroke = pct >= 0.25 ? "var(--danger)" : pct >= 0.12 ? "var(--warn)" : "var(--mint)";
+  return (
+    <svg width={size} height={size} viewBox="0 0 60 60" aria-label={`${(pct * 100).toFixed(1)}% average risk`} style={{ flexShrink: 0 }}>
+      <circle cx="30" cy="30" r={r} fill="none" stroke="var(--raised)" strokeWidth="5.5" />
+      <circle
+        cx="30"
+        cy="30"
+        r={r}
+        fill="none"
+        stroke={stroke}
+        strokeWidth="5.5"
+        strokeLinecap="round"
+        strokeDasharray={circ}
+        strokeDashoffset={offset}
+        transform="rotate(-90 30 30)"
+        style={{ transition: "stroke-dashoffset 0.55s ease" }}
+      />
+      <text x="30" y="34" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--ink)" className="mono">
+        {Math.round(pct * 100)}%
+      </text>
+    </svg>
+  );
+};
+
 /** Real backend 26-week discharge & readmission-risk trend SVG chart */
 export const WeeklyTrendChart: React.FC<{
   weeks: { week: string; n_unique_entities: number; n_escalations: number; mean_calibrated_risk: number }[];
@@ -92,23 +122,36 @@ export const WeeklyTrendChart: React.FC<{
 }> = ({ weeks, selectedWeek }) => {
   if (!weeks || weeks.length === 0) return null;
   const maxPts = Math.max(1, ...weeks.map((w) => w.n_unique_entities));
-  const w = 640;
-  const h = 148;
-  const barW = Math.max(8, Math.floor((w - 24) / weeks.length) - 4);
+  const yMax = Math.ceil(maxPts / 50) * 50 || maxPts;
+  const w = 660;
+  const h = 166;
+  const padL = 38;
+  const padR = 10;
+  const padT = 14;
+  const padB = 26;
+  const plotW = w - padL - padR;
+  const plotH = h - padT - padB;
+  const barW = Math.max(8, Math.floor(plotW / weeks.length) - 4);
 
   return (
     <div style={{ width: "100%", overflowX: "auto" }}>
       <svg viewBox={`0 0 ${w} ${h}`} style={{ width: "100%", minWidth: 440, height: "auto", display: "block" }} role="img" aria-label="26-week discharge volume chart">
-        {[0.25, 0.5, 0.75, 1].map((frac) => {
-          const y = Math.round(h - 24 - frac * (h - 40));
+        {[0, 0.5, 1].map((frac) => {
+          const y = Math.round(padT + plotH - frac * plotH);
+          const lbl = Math.round(frac * yMax);
           return (
-            <line key={frac} x1="0" y1={y} x2={w} y2={y} stroke="var(--chart-grid)" strokeWidth="1" />
+            <g key={frac}>
+              <line x1={padL} y1={y} x2={w - padR} y2={y} stroke="var(--chart-grid)" strokeWidth="1" strokeDasharray={frac === 0 ? undefined : "3 3"} />
+              <text x={padL - 8} y={y + 3.5} textAnchor="end" fontSize="10" fill="var(--chart-axis)" className="mono">
+                {lbl}
+              </text>
+            </g>
           );
         })}
         {weeks.map((wk, idx) => {
-          const x = 12 + idx * ((w - 24) / weeks.length);
-          const barH = Math.max(4, Math.round((wk.n_unique_entities / maxPts) * (h - 44)));
-          const y = h - 24 - barH;
+          const x = padL + idx * (plotW / weeks.length) + 2;
+          const barH = Math.max(3, Math.round((wk.n_unique_entities / yMax) * plotH));
+          const y = padT + plotH - barH;
           const isSel = wk.week === selectedWeek;
           return (
             <g key={wk.week}>
@@ -119,12 +162,12 @@ export const WeeklyTrendChart: React.FC<{
                 height={barH}
                 rx="3"
                 fill={isSel ? "var(--mint)" : "var(--chart-blue)"}
-                fillOpacity={isSel ? 1 : 0.7}
+                fillOpacity={isSel ? 1 : 0.62}
               >
                 <title>{`${wk.week}: ${wk.n_unique_entities} unique patients, ${wk.n_escalations} escalations`}</title>
               </rect>
-              {idx % 5 === 0 || isSel ? (
-                <text x={x + barW / 2} y={h - 6} textAnchor="middle" fontSize="10" fill={isSel ? "var(--ink)" : "var(--chart-axis)"} className="mono">
+              {idx % 4 === 0 || isSel ? (
+                <text x={x + barW / 2} y={h - 7} textAnchor="middle" fontSize="9.5" fontWeight={isSel ? 700 : 400} fill={isSel ? "var(--ink)" : "var(--chart-axis)"} className="mono">
                   {wk.week.slice(5)}
                 </text>
               ) : null}

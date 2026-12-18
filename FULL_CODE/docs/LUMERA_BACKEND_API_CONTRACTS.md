@@ -222,4 +222,4 @@ All pathways converge on `onboarding.format_and_validate_upload` -> `ProductionR
 
 ## 7. Companion Synthetic Fixtures
 
-See [lumera_api_fixtures.json](file:///c:/Users/Manas/OneDrive/Documents/Hc-03%20MVP/FULL_CODE/docs/fixtures/lumera_api_fixtures.json) for ready-to-use JSON fixtures matching every request/response above.
+See [lumera_api_fixtures.json](fixtures/lumera_api_fixtures.json) for ready-to-use JSON fixtures matching every request/response above.

@@ -1,5 +1,7 @@
 # Lumera · ZENITH’26 HC-03
 
+**Team ZE26H08** · Healthcare · [Prediction file](submission/H3_predictions.csv) · [Requirements and evidence](FULL_CODE/docs/REQUIREMENTS_TRACEABILITY_AND_COMPLIANCE.md)
+
 Lumera estimates **30-day unplanned readmission risk** at discharge and helps a district hospital decide whom to contact when it has **50 weekly outreach slots, two nurses, and one pharmacist**. Staff can inspect the factors behind a score, export the Monday call list, and review proposed actions. The prototype uses the organizers’ synthetic data and requires clinician review.
 
 [Results](#results-and-evidence) · [Monday call list](FULL_CODE/reports/monday_morning_call_list_2025-11-24.pdf) · [Predictions](submission/H3_predictions.csv) · [Run locally](#run-locally) · [Demo](#demo) · [Tests](#tests) · [AI use and licenses](FULL_CODE/docs/AI_USAGE_AND_ORIGINALITY.md)
@@ -134,10 +136,11 @@ npm --prefix FULL_CODE/frontend test
 | Time separation, patient overlap, calibration and model reload | [Model validation tests](FULL_CODE/tests/test_phase2.py) |
 | Staff limits, SHAP explanations, approved worklist protection, permissions and subgroup recall | [Workflow regression tests](FULL_CODE/tests/test_phase6.py) |
 | Printable risk explanations and the staff interface | [Call-list formatting](FULL_CODE/tests/test_call_list_print.py) · [Frontend tests](FULL_CODE/frontend/src/App.test.tsx) |
+| Guide answers, role-aware navigation and offline fallback | [Retrieval tests](FULL_CODE/tests/test_workspace_help.py) · [Guide interactions](FULL_CODE/frontend/src/components/WorkspaceHelp.test.tsx) |
 
 ## Verification and submission
 
-The release was checked in a fresh local Windows clone using an offline npm install, a production build, all five frontend tests, targeted backend regressions, and frozen CSV preflight. Two automated rehearsals used separate synthetic databases and blocked external browser requests. A second physical laptop with Wi-Fi off and physical Android/watch behavior remain separate checks.
+The Windows release checks covered the production build, 11 frontend tests and a frozen CSV preflight. The [browser and API rehearsal](FULL_CODE/frontend/e2e_evaluation.mjs) uses a separate synthetic database and blocks external browser requests. It checks permissions, scoring, SHAP, spreadsheet intake, a 50-slot worklist, approval, PDF and CSV exports, recovery and navigation from the guide. A second physical laptop with Wi-Fi off and physical Android/watch behavior remain separate checks.
 
 To reproduce the automated rehearsal, start the API with a fresh SQLite file, configure the coordinator, reviewer, and admin accounts, and run the following from a second terminal with those same role passwords set in its environment.
 

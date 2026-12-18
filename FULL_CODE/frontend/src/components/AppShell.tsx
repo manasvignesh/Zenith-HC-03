@@ -1,4 +1,5 @@
 import { WorkspaceHelp } from "./WorkspaceHelp";
+import { TideScene, ripple } from "./Tide";
 import { LiquidInterface } from "./reactbits/LiquidInterface";
 import React, { useState } from "react";
 import { NavLink, Link, useLocation, useNavigate } from "react-router-dom";
@@ -142,9 +143,9 @@ export const AppShell: React.FC<AppShellProps> = ({
   ].filter((item) => hasPermission(item.perm) && isPathAllowedForRole(user?.role, item.to));
 
   const secondaryNav = [
-    { to: "/care-journey", label: "Care Journey & +1", icon: HeartHandshake, perm: "read" },
+    { to: "/care-journey", label: "Care Journey & Outcomes", icon: HeartHandshake, perm: "read" },
     { to: "/team-workload", label: "Team Workload", icon: UserCheck, perm: "read" },
-    { to: "/config", label: "Config & +1 Retrain", icon: Settings, perm: "read" },
+    { to: "/config", label: "Settings & Retraining", icon: Settings, perm: "read" },
     { to: "/audit", label: "Audit History", icon: ShieldCheck, perm: "audit:read" },
   ].filter((item) => hasPermission(item.perm) && isPathAllowedForRole(user?.role, item.to));
 
@@ -294,7 +295,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                 ? "Offline Preview (No Backend)"
                 : healthQ.isError
                 ? "Backend offline"
-                : `${healthQ.data?.indexed_encounters ?? "..."} discharges indexed`}
+                : `${healthQ.data?.indexed_encounters != null ? healthQ.data.indexed_encounters.toLocaleString() : "..."} discharges indexed`}
             </span>
             <div className="staff-profile" title={`Signed in as ${user?.display_name || "Staff"} (${user?.role || "unknown"})`}>
               <span aria-hidden="true">{(user?.display_name || user?.username || "S").slice(0,1)}</span>
@@ -317,7 +318,9 @@ export const AppShell: React.FC<AppShellProps> = ({
           </div>
         </header>
 
-        <div className="page-header" style={{ paddingBottom: 6 }}>
+        <div className="tide-header" onPointerDown={ripple}>
+        <TideScene />
+        <div className="page-header">
           <div style={{ display: "flex", flexDirection: "column", gap: 6, flex: "1 1 420px" }}>
             <div>
               <h1 className="page-title">{title}</h1>
@@ -348,8 +351,9 @@ export const AppShell: React.FC<AppShellProps> = ({
           {actions && <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>{actions}</div>}
         </div>
 
+        </div>
         <main className="page-body page-enter">{children}</main>
-        {!user?.offlineMode && <WorkspaceHelp />}
+        <WorkspaceHelp offline={!!user?.offlineMode} destinations={destinations} onNavigate={navigate} />
       </div>
     </div>
   );

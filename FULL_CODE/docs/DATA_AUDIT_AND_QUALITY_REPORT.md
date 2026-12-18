@@ -1,6 +1,6 @@
 # ZENITH'26 HC-03 — Data Audit, Quality & Train-Test Distribution Report
 
-All findings below are computed programmatically from `data/train.csv`, `data/train_labels.csv`, `data/test.csv`, and `data/icd10_reference.csv` via [data_audit.py](file:///C:/Users/Manas/OneDrive/Documents/Hc-03%20MVP/FULL_CODE/src/h3_readmission/data_audit.py) and stored in [data_audit_summary.json](file:///C:/Users/Manas/OneDrive/Documents/Hc-03%20MVP/FULL_CODE/reports/data_audit_summary.json).
+All findings below are computed programmatically from `data/train.csv`, `data/train_labels.csv`, `data/test.csv`, and `data/icd10_reference.csv` via [data_audit.py](../src/h3_readmission/data_audit.py) and stored in [data_audit_summary.json](../reports/data_audit_summary.json).
 
 ---
 
@@ -47,12 +47,12 @@ All findings below are computed programmatically from `data/train.csv`, `data/tr
 
 - **Informative missingness:** Missing `albumin_g_dl` (8.98% vs 14.69%) and missing `days_since_last_discharge` (8.43% vs 18.03%) are strongly protective signals—clinicians skip albumin in lower-acuity stays, and blank `days_since_last_discharge` indicates no prior admission on record. Missingness indicators (`*_is_missing`) must be retained before imputation.
 
-![Informative Missingness](file:///C:/Users/Manas/OneDrive/Documents/Hc-03%20MVP/FULL_CODE/reports/figures/informative_missingness.png)
+![Informative Missingness](../reports/figures/informative_missingness.png)
 
 ## 4. Data Quality Findings & Cleaning Strategy
 
 ### 4.1 Laboratory Unit Errors & Slipped Decimals
-Implemented in [preprocessing.py](file:///C:/Users/Manas/OneDrive/Documents/Hc-03%20MVP/FULL_CODE/src/h3_readmission/preprocessing.py):
+Implemented in [preprocessing.py](../src/h3_readmission/preprocessing.py):
 
 | Lab Feature | Plausible Range | Anomalies (Train / Test) | Observed Error Pattern | Deterministic Cleaning Rule |
 |---|---|---|---|---|
@@ -71,13 +71,13 @@ Implemented in [preprocessing.py](file:///C:/Users/Manas/OneDrive/Documents/Hc-0
 - **Age rounding:** 26.10% of train ages and 27.32% of test ages are multiples of 5 (vs ~20% expected uniformly), confirming rounded/estimated ages.
 
 ### 4.3 Diagnosis Coding Messiness & ICD-10 Normalization
-Implemented in [icd10.py](file:///C:/Users/Manas/OneDrive/Documents/Hc-03%20MVP/FULL_CODE/src/h3_readmission/icd10.py) using `data/icd10_reference.csv`:
+Implemented in [icd10.py](../src/h3_readmission/icd10.py) using `data/icd10_reference.csv`:
 - Raw `primary_dx_code` has **692 unique values** (283 not directly matching `icd10_reference.csv`).
 - After case/whitespace normalization, dotless ICD-10 recovery (`I509` → `I50.9`), legacy WHO code mapping (`A90` → `A97.9`, `A91` → `A97.1`), description-assisted disambiguation (`LSCS` + `elective` → `O82.0`), and a curated 157-entry clinical abbreviation dictionary (`# NOF` → `S72.0`, `ADHF` → `I50.0`, `AECOPD` → `J44.1`, `FTND` → `O80.0`, etc.), **100.00% of all 25,530 primary diagnoses and 100.00% of all secondary diagnoses** map to official WHO ICD-10 codes and chapters.
 
 ## 5. Conservative Duplicate Detection Methodology
 
-Implemented in [deduplication.py](file:///C:/Users/Manas/OneDrive/Documents/Hc-03%20MVP/FULL_CODE/src/h3_readmission/deduplication.py):
+Implemented in [deduplication.py](../src/h3_readmission/deduplication.py):
 - **Blocking:** Exact match on `(admit_date, discharge_date, sex, department, primary_dx_norm)` across distinct `patient_id`s, with `abs(age_diff) <= 5` and **zero conflicting non-null labs** (any lab differing by `> 0.15`, or `> 1.5` for sodium, immediately rejects the match).
 - **Confidence Tiers:**
   - **HIGH:** `>= 2` matching non-null labs, OR `>= 1` matching lab + exact `n_discharge_medications` and `discharge_disposition`.
@@ -89,11 +89,11 @@ Implemented in [deduplication.py](file:///C:/Users/Manas/OneDrive/Documents/Hc-0
 
 ## 6. Weekly Patterns, Clinical Risk Drivers & Train-Test Shift
 
-![Weekly Volume and Readmission Rate](file:///C:/Users/Manas/OneDrive/Documents/Hc-03%20MVP/FULL_CODE/reports/figures/weekly_volume_and_rate.png)
+![Weekly Volume and Readmission Rate](../reports/figures/weekly_volume_and_rate.png)
 
-![Readmission by Department and Disposition](file:///C:/Users/Manas/OneDrive/Documents/Hc-03%20MVP/FULL_CODE/reports/figures/readmission_by_dept_and_disposition.png)
+![Readmission by Department and Disposition](../reports/figures/readmission_by_dept_and_disposition.png)
 
-![Train vs Test Department Shift](file:///C:/Users/Manas/OneDrive/Documents/Hc-03%20MVP/FULL_CODE/reports/figures/train_test_department_shift.png)
+![Train vs Test Department Shift](../reports/figures/train_test_department_shift.png)
 
 - **Weekly capacity context:** Train averages **270.9 discharges/week** (range 225–322); test averages **211.0 discharges/week** (range 189–255). With 50 calls/week, the care team reaches ~23.7% of test discharges per week.
 - **High-risk clinical segments:** `LAMA / DAMA` disposition has **34.60%** unplanned readmission rate (vs 12.71% Home); `Nephrology` (25.63%), `Cardiology` (18.83%), `Pulmonary Medicine` (18.63%), and `General Medicine` (18.43%) are highest-risk departments, whereas `Obstetrics & Gynaecology` (24.78% of stays) has only **1.95%** unplanned readmission.

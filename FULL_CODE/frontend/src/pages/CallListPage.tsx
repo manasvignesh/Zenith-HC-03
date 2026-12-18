@@ -1,5 +1,5 @@
 import { PatientPreview } from "../components/PatientPreview";
-import { LiquidGauge } from "../components/reactbits/LiquidGauge";
+import { RiskPrecisionRing } from "../components/VisualWidgets";
 import { PhoneCall as SectionIcon, PhoneOutgoing, ShieldCheck } from "lucide-react";
 import React, { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
@@ -247,16 +247,18 @@ export const CallListPage: React.FC<{ selectedWeek: string; initialTab?: "select
             <div className="kpi-value" style={{ color: "var(--moss)" }}>{wl.tier_summary?.P3 ?? 0}</div>
             <div className="kpi-sub">{wl.tier_summary?.clinician_review_needed_p3 ?? 0} need clinician review · rest standard care</div>
           </button>
-          <div className="kpi-card risk-summary">
+          <div className="kpi-card" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
             <div>
               <div className="kpi-label">Avg Risk &amp; Safety</div>
-              <div className="kpi-sub">{stats.escalations} safety flags</div>
-              <span className={`badge ${wl.status === "approved" ? "badge-ok" : "badge-warn"}`}>
-                {wl.status === "approved" ? "Approved" : "Draft"}
-              </span>
+              <div className="kpi-value">{(stats.avgRisk * 100).toFixed(1)}%</div>
+              <div className="kpi-sub" style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", marginTop: 4 }}>
+                <span>{stats.escalations} safety flags</span>
+                <span className={`badge ${wl.status === "approved" ? "badge-ok" : "badge-warn"}`}>
+                  {wl.status === "approved" ? "Approved" : "Draft"}
+                </span>
+              </div>
             </div>
-            <LiquidGauge value={stats.avgRisk} size={84} ambient
-              tone={stats.avgRisk >= .2 ? "var(--danger)" : stats.avgRisk >= .1 ? "var(--warn)" : "var(--mint)"} />
+            <RiskPrecisionRing value={stats.avgRisk} size={58} />
           </div>
         </div>
       )}
@@ -281,7 +283,7 @@ export const CallListPage: React.FC<{ selectedWeek: string; initialTab?: "select
               className={`segmented-btn ${tab === "waitlist" ? "active" : ""}`}
               onClick={() => setTab("waitlist")}
             >
-              P3 Outside Call Capacity ({wl?.waitlist.length ?? 0})
+              P3 Outside Capacity ({wl?.tier_summary?.P3 ?? 0} total · {wl?.waitlist.length ?? 0} queued)
             </button>
             <button
               type="button"
@@ -458,7 +460,9 @@ export const CallListPage: React.FC<{ selectedWeek: string; initialTab?: "select
                 <tr key={r.encounter_id} onClick={() => setSelectedEncounter(r.encounter_id)} style={{ cursor: "pointer" }}>
                   <td className="mono">#{r.weekly_rank}</td>
                   <td className="mono">{r.encounter_id}</td>
-                  <td className="mono"><span className="liquid-reading"><LiquidGauge value={r.risk_score} tone="var(--chart-blue)" size={34} showValue={false} />{(r.risk_score * 100).toFixed(1)}%</span></td>
+                  <td className="mono" style={{ fontWeight: 700, color: r.risk_score >= 0.2 ? "var(--danger)" : r.risk_score >= 0.1 ? "var(--warn)" : "var(--mint)" }}>
+                    {(r.risk_score * 100).toFixed(1)}%
+                  </td>
                   <td>
                     <button type="button" className="btn btn-sm" onClick={(e) => { e.stopPropagation(); setSelectedEncounter(r.encounter_id); }}>
                       Inspect Patient
@@ -531,19 +535,24 @@ export const CallListPage: React.FC<{ selectedWeek: string; initialTab?: "select
                         )}
                       </td>
                       <td>
-                        <div className="mono" style={{ fontWeight: 600, fontSize: 13, color: "var(--teal-700)" }}>
+                        <div className="mono" style={{ fontWeight: 600, fontSize: 12.5, color: "var(--mint)", display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap" }}>
                           {r.primary_encounter_id}
                           <PatientPreview encounterId={r.primary_encounter_id} patientId={r.entity_patient_id} risk={r.calibrated_risk_score} />
                         </div>
-                        <div style={{ fontSize: 11.5, color: "var(--text-muted)", marginTop: 2 }}>
+                        <div style={{ fontSize: 11.5, color: "var(--text-muted)", marginTop: 3 }}>
                           {r.entity_patient_id}
                           {r.source_encounter_ids?.length > 1 && ` · ${r.source_encounter_ids.length} stays`}
                         </div>
                       </td>
                       <td>
-                        <div className="queue-risk" style={{ color: r.calibrated_risk_score >= .2 ? "var(--danger)" : r.calibrated_risk_score >= .1 ? "var(--warn)" : "var(--ok)" }}>
-                          <LiquidGauge value={r.calibrated_risk_score} tone="currentColor" ambient={r === rows[0]} />
-                          <span>{rb.label} risk</span>
+                        <div className="risk-meter" style={{ color: r.calibrated_risk_score >= .2 ? "var(--danger)" : r.calibrated_risk_score >= .1 ? "var(--warn)" : "var(--mint)" }}>
+                          <div className="risk-meter-top">
+                            <span className="risk-meter-pct">{(r.calibrated_risk_score * 100).toFixed(1)}%</span>
+                            <span className="risk-meter-tier">{rb.label}</span>
+                          </div>
+                          <div className="risk-meter-track">
+                            <div className="risk-meter-bar" style={{ width: `${Math.min(100, Math.max(4, r.calibrated_risk_score * 100))}%` }} />
+                          </div>
                         </div>
                       </td>
                       <td style={{ maxWidth: 340 }}>
@@ -608,15 +617,14 @@ export const CallListPage: React.FC<{ selectedWeek: string; initialTab?: "select
           >
             <div className="modal-center" onClick={(e) => e.stopPropagation()}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", borderBottom: "1px solid var(--border)", paddingBottom: 12 }}>
-              <div>
-                <div className="review-gauge">
-                  <LiquidGauge value={callReviewRow.calibrated_risk_score} ambient size={56} showValue={false}
-                    tone={callReviewRow.calibrated_risk_score >= .2 ? "var(--danger)" : callReviewRow.calibrated_risk_score >= .1 ? "var(--warn)" : "var(--mint)"} />
+              <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+                <RiskPrecisionRing value={callReviewRow.calibrated_risk_score} size={52} />
+                <div>
+                  <div className="mono" style={{ fontSize: 12, color: callReviewRow.calibrated_risk_score >= 0.2 ? "var(--danger)" : "var(--mint)", fontWeight: 700 }}>
+                    {callReviewRow.primary_encounter_id} · {callReviewRow.call_tier || "P2"} · {(callReviewRow.calibrated_risk_score * 100).toFixed(1)}% Risk
+                  </div>
+                  <h2 style={{ margin: "2px 0 0", fontSize: 20 }}>AI Selection Rationale &amp; Call Log</h2>
                 </div>
-                <div className="mono" style={{ fontSize: 12, color: callReviewRow.calibrated_risk_score >= 0.2 ? "var(--danger)" : "var(--teal-700)", fontWeight: 700 }}>
-                  {callReviewRow.primary_encounter_id} · {callReviewRow.call_tier || "P2"} · {(callReviewRow.calibrated_risk_score * 100).toFixed(1)}% Risk
-                </div>
-                <h2 style={{ margin: "2px 0 0", fontSize: 20 }}>AI Selection Rationale &amp; Call Log</h2>
               </div>
               <button type="button" className="btn btn-sm" onClick={() => setCallReviewRow(null)}>
                 <X size={14} /> Close

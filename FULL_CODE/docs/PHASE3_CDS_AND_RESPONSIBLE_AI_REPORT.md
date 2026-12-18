@@ -2,7 +2,7 @@
 
 # ZENITH'26 HC-03 — Phase 3 Clinical Decision Support, Explainability, Safety & Responsible AI Report
 
-All outputs below are generated offline from the frozen `h3_prod_v1.0.0` model (`models/production/production_model.joblib`) and persisted in [phase3_production_verification.json](file:///C:/Users/Manas/OneDrive/Documents/Hc-03%20MVP/FULL_CODE/reports/phase3_production_verification.json) and [phase3_cds_summary.json](file:///C:/Users/Manas/OneDrive/Documents/Hc-03%20MVP/FULL_CODE/reports/phase3_cds_summary.json).
+All outputs below are generated offline from the frozen `h3_prod_v1.0.0` model (`models/production/production_model.joblib`) and persisted in [phase3_production_verification.json](../reports/phase3_production_verification.json) and [phase3_cds_summary.json](../reports/phase3_cds_summary.json).
 
 ---
 
@@ -15,7 +15,7 @@ All outputs below are generated offline from the frozen `h3_prod_v1.0.0` model (
 
 ---
 
-## 2. Patient Intelligence & Faithful Explanations ([patient_intelligence.py](file:///C:/Users/Manas/OneDrive/Documents/Hc-03%20MVP/FULL_CODE/src/h3_readmission/patient_intelligence.py))
+## 2. Patient Intelligence & Faithful Explanations ([patient_intelligence.py](../src/h3_readmission/patient_intelligence.py))
 Every discharge is represented as a `PatientIntelligenceRecord` separating `source_observations`, `cleaned_values`, `inferred_attributes`, `model_predictions`, `explanations`, `safety`, `interventions`, and `workflow_status`.
 Explanations separate:
 1. **Observed patient facts** (human-readable verified fields).
@@ -25,7 +25,7 @@ Explanations separate:
 
 ---
 
-## 3. Evidence-Backed Intervention Registry ([interventions.py](file:///C:/Users/Manas/OneDrive/Documents/Hc-03%20MVP/FULL_CODE/src/h3_readmission/interventions.py))
+## 3. Evidence-Backed Intervention Registry ([interventions.py](../src/h3_readmission/interventions.py))
 Grounded in transitional care literature (Project RED / Coleman Care Transitions Intervention):
 
 | Rule ID | Category | Trigger Condition | Responsible Role | Human Review |
@@ -46,13 +46,13 @@ Grounded in transitional care literature (Project RED / Coleman Care Transitions
 - **Official mode (`select_official_top_k_encounters`):** Ranks encounters by calibrated `risk_score`, top-50 per week (matches `evaluate.py`).
 - **Operational mode (`build_operational_weekly_call_list`):** Selects up to `50` **unique `entity_patient_id`s** per Monday–Sunday week, collapsing `HIGH`-confidence duplicate registrations (preserving all source `encounter_id`s) while keeping `MEDIUM`-confidence duplicates separate and flagged for human identity review.
 - **Sample week (`2025-11-24`):** `210` encounters → `206` unique entities (`4` HIGH duplicates collapsed) → `50` selected + `15` waitlist. Staff workload: `50` unique patients contacted (`Nurse-1: 15`, `Nurse-2: 14`, `Pharmacist-1: 21`), `91` total tasks (primary + secondary).
-- **Exports:** [monday_morning_call_list_2025-11-24.pdf](file:///C:/Users/Manas/OneDrive/Documents/Hc-03%20MVP/FULL_CODE/reports/monday_morning_call_list_2025-11-24.pdf) (1-page printable A4 landscape) and [monday_morning_call_list_2025-11-24.csv](file:///C:/Users/Manas/OneDrive/Documents/Hc-03%20MVP/FULL_CODE/reports/monday_morning_call_list_2025-11-24.csv).
+- **Exports:** [monday_morning_call_list_2025-11-24.pdf](../reports/monday_morning_call_list_2025-11-24.pdf) (1-page printable A4 landscape) and [monday_morning_call_list_2025-11-24.csv](../reports/monday_morning_call_list_2025-11-24.csv).
 
 ---
 
 ## 5. Clinical Safety, Persistent Workflow & Audit History
-- **Safety Layer ([safety.py](file:///C:/Users/Manas/OneDrive/Documents/Hc-03%20MVP/FULL_CODE/src/h3_readmission/safety.py)):** Independent of ML risk score—flags critical labs (`Hb < 7.0`, `K+ > 5.5` or `< 3.0`, `Na+ < 125`, `Cr > 3.0`), LAMA/DAMA, ambiguous creatinine `(20–35]`, unseen DX, missing critical info, and `MEDIUM` duplicate identity warnings. Never acts as emergency triage.
-- **Workflow ([workflow.py](file:///C:/Users/Manas/OneDrive/Documents/Hc-03%20MVP/FULL_CODE/src/h3_readmission/workflow.py)):** SQLite state machine (`pending_review` → `approved` → `assigned` → `contact_attempted` → `contact_completed` → `intervention_completed` / `closed_with_reason`) with SHA-256 hash-chained append-only `audit_log` (`is_simulated = 1`).
+- **Safety Layer ([safety.py](../src/h3_readmission/safety.py)):** Independent of ML risk score—flags critical labs (`Hb < 7.0`, `K+ > 5.5` or `< 3.0`, `Na+ < 125`, `Cr > 3.0`), LAMA/DAMA, ambiguous creatinine `(20–35]`, unseen DX, missing critical info, and `MEDIUM` duplicate identity warnings. Never acts as emergency triage.
+- **Workflow ([workflow.py](../src/h3_readmission/workflow.py)):** SQLite state machine (`pending_review` → `approved` → `assigned` → `contact_attempted` → `contact_completed` → `intervention_completed` / `closed_with_reason`) with SHA-256 hash-chained append-only `audit_log` (`is_simulated = 1`).
 
 ---
 
@@ -66,6 +66,6 @@ Grounded in transitional care literature (Project RED / Coleman Care Transitions
 
 ---
 
-## 7. Surprise Challenge Readiness ([cds_config.yaml](file:///C:/Users/Manas/OneDrive/Documents/Hc-03%20MVP/FULL_CODE/configs/cds_config.yaml))
+## 7. Surprise Challenge Readiness ([cds_config.yaml](../configs/cds_config.yaml))
 - `K=35` capacity simulation: `35` unique patients (`Nurse-1: 11`, `Nurse-2: 11`, `Pharmacist-1: 13`, `67` total tasks).
 - `Pharmacist unavailable` simulation: `50` unique patients cleanly re-routed to nurses (`Nurse-1: 25`, `Nurse-2: 25`, `91` total tasks).

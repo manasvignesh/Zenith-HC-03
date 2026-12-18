@@ -1,0 +1,138 @@
+[data-theme=light] .app-shell, .app-shell {
+  --canvas:#f1fbfc; --plate:#fffefa; --raised:#e5f6f8; --selected:#c7f5ef;
+  --line:#d5e9ef; --ink:#153650; --secondary:#305673; --muted:#496780;
+  --mint:#096588; --chart-blue:#398ce5; --chart-teal:#13998d;
+  --sky:linear-gradient(118deg,#e1faff 5%,#adf1f4 59%,#93deff);
+  --sea:#8bdde8; --foam:#4dc9d6;
+  --depth:0 4px 0 #a8d8de38,0 10px 22px #205c8409;
+}
+[data-theme=dark] .app-shell {
+  --sky:linear-gradient(110deg,#162b48,#164c66);
+  --sea:#187791; --foam:#176084;
+}
+.tide-header { position:relative; background:var(--sky); container-type:inline-size; }
+.tide-header .page-header { position:relative; padding-block:28px 60px; gap:12px; }
+.tide-header .page-header > div:first-child { max-width:53%; }
+.tide-header .page-desc { color:var(--secondary); line-height:1.45; }
+.tide-scene { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+.tide-sun {
+  position:absolute; left:71%; bottom:34px; width:104px; aspect-ratio:1; border-radius:50%;
+  background:linear-gradient(#fff4af,#ffbc61);
+  box-shadow:0 0 0 10px #ffffff2e,0 0 0 26px #ffffff21;
+}
+.tide-scene .tide-whale { position:absolute; width:122px; bottom:24px; left:61%; transform:rotate(-8deg); }
+.tide-scene i {
+  position:absolute; border:1.5px solid #ffffffb8; width:19px; height:19px; border-radius:50%;
+  background:radial-gradient(circle at 31% 26%,white 0 9%,transparent 12%),linear-gradient(140deg,#ffffff25,#ffffff70);
+  bottom:52%; left:57%;
+}
+.tide-scene i:nth-last-child(2) { bottom:70%; left:60%; width:11px; height:11px; }
+.tide-scene i:last-child { bottom:21%; left:82%; width:24px; height:24px; }
+.tide-waves { position:absolute; inset:auto 0 0; height:62px; pointer-events:none; }
+.tide-waves svg { width:200%; height:100%; position:absolute; bottom:0; left:0; fill:var(--sea); }
+.tide-waves svg:nth-child(2) { bottom:-10px; left:-38%; fill:var(--foam); }
+.tide-waves svg:last-child { bottom:-21px; left:-12%; fill:var(--canvas); }
+.app-shell .page-body { padding-top:12px; }
+.app-shell .topbar { border-bottom:none; }
+.app-shell .sidebar { background:linear-gradient(var(--plate) 65%,var(--raised)); }
+.app-shell .sidebar .sidebar-nav .nav-link.active {
+  color:var(--ink); box-shadow:inset 0 -3px 0 #29adbf24; border-radius:20px 24px 18px 25px;
+}
+.app-shell .sidebar .nav-highlight { border-radius:24px; }
+.app-shell .sidebar .nav-link svg { color:var(--mint); }
+.app-shell .sidebar .nav-link:nth-child(3n) svg { color:var(--chart-violet); }
+.app-shell .sidebar .nav-link:nth-child(3n+2) svg { color:var(--chart-teal); }
+.app-shell .btn:not(.btn-icon), .app-shell .topbar .select, .app-shell .segmented .segmented-btn,
+.app-shell .segmented { border-radius:999px !important; }
+.app-shell .btn:not(:disabled):active { transform:scale(.95, .92); }
+.app-shell .page-body :is(.panel,.glass-panel,.table-wrap,.nurse-focus) { border-radius:24px !important; }
+.app-shell .grid-kpi .kpi-card {
+  border-radius:26px 34px 24px 32px !important;
+  box-shadow:inset 0 2px 2px #fff8,inset 0 -5px 0 #1941610a,var(--depth);
+  background:radial-gradient(ellipse 80% 58% at 15% 0%,#ffffff3d,transparent),
+    color-mix(in srgb,var(--wash) 32%,var(--surface));
+}
+.app-shell .grid-kpi .kpi-card:nth-child(even) { border-radius:34px 24px 32px 22px !important; }
+.app-shell .grid-kpi .kpi-card .kpi-icon-chip { border-radius:50% 45% 55% 42%; }
+.app-shell .grid-kpi .kpi-card::after {
+  content:"" !important; display:block !important; position:absolute; inset:auto -18% -31px auto;
+  width:76%; height:52px; border-radius:50%; background:var(--wash); opacity:.22; transform:rotate(-9deg); pointer-events:none;
+}
+.app-shell .outreach.outreach-executive {
+  background:radial-gradient(ellipse 52% 86% at 32% 161%,#69e5db 0 85%,transparent 86%),
+    radial-gradient(ellipse 54% 112% at 85% 179%,#43bacf 0 90%,transparent 91%),
+    linear-gradient(118deg,#124a7c,#147696 72%,#149da6);
+  border-radius:34px 44px 29px 40px !important;
+  box-shadow:inset 0 3px 0 #ffffff3b,0 5px 0 #97dce2;
+}
+.app-shell .outreach-executive .outreach-label { color:#affaf1; }
+.app-shell .outreach-meter-card {
+  display:grid; grid-template-columns:110px minmax(0,1fr); align-items:center; gap:10px 16px;
+  background:#07375457; border:1px solid #ffffff52; border-radius:32px; padding:16px;
+}
+.outreach-meter-card .outreach-meter-head { flex-direction:column; gap:4px; }
+.outreach-meter-card .outreach-meter-bar {
+  position:relative; grid-area:1/1/3; display:grid; place-items:center;
+  width:100%; height:auto; aspect-ratio:1; background:#e9fdff; border:4px solid #fff;
+  box-shadow:0 0 0 5px #a7fcff4a,0 6px 20px #052d5352,inset 0 5px 12px #16649a30;
+}
+.outreach-meter-card .outreach-meter-fill {
+  position:absolute; bottom:0; width:100%; background:linear-gradient(#70f3df,#31c6e5); border-radius:0; transition:height .55s;
+}
+.outreach-meter-fill .tide-waves { top:-14px; height:29px; --sea:#58cedf; --foam:#70f3df; }
+.outreach-meter-fill .tide-waves svg:nth-child(2) { bottom:-3px; }
+.outreach-meter-fill .tide-waves svg:last-child, .outreach-meter-fill[style*="height: 0%"] .tide-waves { display:none; }
+.outreach-meter-bar b { position:relative; color:#10375a; font:700 24px var(--font-display); letter-spacing:-1px; }
+.workspace-help .workspace-help-toggle {
+  color:#113c63; background:linear-gradient(#c8faff,#88e1f5); border:2px solid white;
+  border-radius:42px 31px 38px 30px; box-shadow:inset 0 -5px 0 #42bdd873,0 6px 19px #124f782e;
+}
+.workspace-help .tide-whale { width:54px; flex:none; }
+.workspace-help .workspace-help-panel { border-radius:30px; }
+.workspace-help .workspace-help-panel header { background:linear-gradient(115deg,#144f84,#087888); }
+.workspace-help .workspace-help-starters button { border-radius:23px 15px 22px 16px; padding-inline:16px; }
+.workspace-help .workspace-help-question { border-radius:22px 21px 5px 20px; padding:10px 14px; }
+.workspace-help-panel form .input { border-radius:24px; }
+@container (max-width:900px) {
+  .tide-scene .tide-whale { left:54%; width:96px; }
+  .tide-sun { left:61%; width:80px; }
+}
+@container (max-width:720px) {
+  .tide-header .page-header > div:first-child { max-width:100%; flex-basis:100% !important; }
+  .tide-header .page-header { padding-block:20px 54px; }
+  .tide-scene .tide-whale { left:auto; right:9%; width:83px; bottom:18px; }
+  .tide-sun { left:auto; right:5%; bottom:25px; width:66px; }
+  .tide-scene i { display:none; }
+}
+@media(max-width:540px) {
+  .app-shell .outreach-meter-card { grid-template-columns:78px 1fr; gap:10px; padding:12px; }
+  .outreach-meter-bar b { font-size:18px; }
+  .outreach-meter-card .outreach-meter-meta { grid-column:1/-1; }
+  .outreach-meter-card .outreach-meter-bar { grid-area:1/1; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .tide-waves svg { animation:drift 15s linear infinite; }
+  .tide-waves svg:nth-child(2) { animation-duration:11s; animation-direction:reverse; }
+  .tide-waves svg:last-child { animation-duration:20s; }
+  .tide-scene .tide-whale,.tide-scene i { animation:bob 3.8s ease-in-out infinite alternate; }
+  .whale-eyes { transform-box:fill-box; transform-origin:center; animation:blink 5.7s infinite; }
+  .workspace-help-toggle:hover .tide-whale, .app-shell .btn:enabled:hover,
+  .app-shell .grid-kpi .kpi-card:hover { animation:squish .52s ease-out; }
+  @keyframes drift { to { transform:translateX(-25%); } }
+  @keyframes bob { to { transform:translateY(-9px) rotate(5deg); } }
+  @keyframes blink { 0%,91%,95%,100% { transform:scaleY(1); } 93% { transform:scaleY(.07); } }
+  @keyframes squish { 30% { scale:1.035 .94; } 60% { scale:.98 1.04; } 85% { scale:1.01 .99; } }
+}
+.app-shell .grid-kpi :is(.overview-risk,.capacity-detail) { flex-wrap:nowrap; }
+.app-shell .grid-kpi :is(.overview-risk,.capacity-detail) > div:first-child { min-width:0; }
+.app-shell .grid-kpi :is(.overview-risk,.capacity-detail) svg { width:52px; height:52px; }
+@media(max-width:540px) {
+  .app-shell .grid-kpi :is(.overview-risk,.capacity-detail) { flex-wrap:wrap; }
+  .app-shell .outreach.outreach-executive { background:linear-gradient(130deg,#124a7c,#097f91); }
+  .app-shell .outreach-executive .outreach-label { line-height:1.5; letter-spacing:.05em; }
+  .workspace-help .workspace-help-toggle .tide-whale { width:44px; }
+}
+@container (min-width:721px) and (max-width:800px) {
+  .tide-sun { left:59%; }
+  .tide-scene .tide-whale { left:52%; }
+}

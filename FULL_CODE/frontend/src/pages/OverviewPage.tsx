@@ -1,6 +1,6 @@
-import { PebbleFace } from "../components/LandingPebble";
 import { PatientPreview } from "../components/PatientPreview";
-import { LiquidGauge } from "../components/reactbits/LiquidGauge";
+import { Waves, ripple } from "../components/Tide";
+import { shortDiagnosisLabel } from "../components/diagnosisLabels";
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
@@ -8,7 +8,7 @@ import { ArrowRight, AlertTriangle, CalendarRange, ChartColumn, HeartPulse, Phon
 import { apiRequest } from "../api/client";
 import type { DashboardResponse, PatientListItem, WeekSummary } from "../api/types";
 import { useAuth } from "../context/AuthContext";
-import { CapacityRing, RiskSpectrumBar, WeeklyTrendChart } from "../components/VisualWidgets";
+import { CapacityRing, RiskPrecisionRing, RiskSpectrumBar, WeeklyTrendChart } from "../components/VisualWidgets";
 import { PatientIntelligenceDrawer } from "../components/PatientIntelligenceDrawer";
 import { CountUp, SkeletonPanel, SpotlightCard } from "../components/reactbits/MotionPrimitives";
 
@@ -99,54 +99,92 @@ export const OverviewPage: React.FC<{ selectedWeek: string }> = ({ selectedWeek 
 
   return (
     <div className="workspace-stack">
-      <section className="outreach" aria-label="Weekly Outreach Allocation">
+      <section className="outreach outreach-executive" aria-label="Weekly Outreach Allocation">
         <div>
-          <div className="outreach-label"><PhoneCall size={15} /> Weekly Outreach Allocation</div>
+          <div className="outreach-label"><PhoneCall size={13} /> Weekly Outreach Allocation · {d.selected_week}</div>
           <h2>{d.selected_patient_count} {d.selected_patient_count === 1 ? "patient" : "patients"} selected for outreach</h2>
-          <p>{d.weekly_patient_volume} unique patients this week · {d.weekly_outreach_capacity} outreach slots</p>
+          <p>{d.weekly_patient_volume.toLocaleString()} unique discharged patients this week across {d.weekly_outreach_capacity} staff outreach slots (2 nurses · 1 pharmacist).</p>
           <div className="outreach-actions">
             <button type="button" className="btn btn-primary" onClick={() => navigate("/call-list")}>
-              Priority Call List <ArrowRight size={16} />
+              Open Priority Call List <ArrowRight size={15} />
             </button>
-            <button type="button" className="btn" onClick={() => navigate("/patients")}>All Patients</button>
+            <button type="button" className="btn" onClick={() => navigate("/patients")}>Browse All Patients</button>
           </div>
         </div>
-        <div className="outreach-pebbles" aria-hidden="true">
-          <PebbleFace color="mint" /><PebbleFace color="oat" /><PebbleFace color="peach" /><PebbleFace color="sky" />
+        <div className="outreach-meter-card" onPointerDown={ripple}>
+          <div className="outreach-meter-head">
+            <span>Weekly Call Capacity</span>
+            <strong>{d.selected_patient_count} / {d.weekly_outreach_capacity}</strong>
+          </div>
+          <div className="outreach-meter-bar" role="progressbar" aria-valuenow={d.selected_patient_count} aria-valuemax={d.weekly_outreach_capacity}>
+            <div
+              className="outreach-meter-fill"
+              style={{ height: `${Math.min(100, d.weekly_outreach_capacity > 0 ? (d.selected_patient_count / d.weekly_outreach_capacity) * 100 : 0)}%` }}
+            ><Waves /></div>
+            <b>{d.weekly_outreach_capacity > 0 ? Math.round(100 * d.selected_patient_count / d.weekly_outreach_capacity) + "%" : "—"}</b>
+          </div>
+          <div className="outreach-meter-meta">
+            <div>
+              <strong>{d.weekly_patient_volume.toLocaleString()}</strong>
+              Unique pts
+            </div>
+            <div>
+              <strong>{d.pending_escalations}</strong>
+              Escalations
+            </div>
+            <div>
+              <strong>{d.remaining_capacity}</strong>
+              Slots open
+            </div>
+          </div>
         </div>
       </section>
       {/* Focused 4-Metric KPI Strip */}
       <section className="grid-kpi" aria-label="Overview key metrics">
         <SpotlightCard className="kpi-card">
-          <div className="kpi-label"><UsersRound size={17} aria-hidden="true" />Total Encounters</div>
-          <div className="kpi-value">
-            <CountUp to={d.total_discharge_encounters} />
+          <div className="kpi-head-row">
+            <div className="kpi-label">Total Encounters</div>
+            <span className="kpi-icon-chip" aria-hidden="true"><UsersRound size={15} /></span>
           </div>
-          <div className="kpi-sub">{d.weekly_encounter_volume} this week</div>
+          <div className="kpi-value">
+            {d.total_discharge_encounters.toLocaleString()}
+          </div>
+          <div className="kpi-sub">{d.weekly_encounter_volume.toLocaleString()} in selected week</div>
         </SpotlightCard>
 
         <SpotlightCard className="kpi-card">
-          <div className="kpi-label"><PhoneCall size={17} aria-hidden="true" />High-Priority Patients</div>
+          <div className="kpi-head-row">
+            <div className="kpi-label">Priority Outreach</div>
+            <span className={`kpi-icon-chip ${d.pending_escalations > 0 ? "is-danger" : ""}`} aria-hidden="true"><PhoneCall size={15} /></span>
+          </div>
           <div className="kpi-value">
             <CountUp to={d.selected_patient_count} />
           </div>
-          <div className="kpi-sub">{d.pending_escalations} safety escalations flagged</div>
+          <div className="kpi-sub" style={{ color: d.pending_escalations > 0 ? "var(--danger)" : "var(--mint)" }}>
+            {d.pending_escalations === 0 ? "No safety escalations flagged" : `${d.pending_escalations} safety escalations flagged`}
+          </div>
         </SpotlightCard>
 
         <SpotlightCard className="kpi-card">
-          <div className="kpi-label"><HeartPulse size={17} aria-hidden="true" />Average Predicted Risk</div>
-          <div className="overview-risk">
+          <div className="kpi-head-row">
+            <div className="kpi-label">Average Predicted Risk</div>
+            <span className="kpi-icon-chip is-warn" aria-hidden="true"><HeartPulse size={15} /></span>
+          </div>
+          <div className="overview-risk" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
             <div>
               <div className="kpi-value">{avgRiskPct.toFixed(1)}%</div>
               <div className="kpi-sub">Calibrated weekly mean</div>
             </div>
-            <LiquidGauge value={avgRiskPct / 100} size={60} showValue={false} ambient tone="var(--warn)" />
+            <RiskPrecisionRing value={avgRiskPct / 100} size={58} />
           </div>
         </SpotlightCard>
 
         <SpotlightCard className="kpi-card">
-          <div className="kpi-label"><CalendarRange size={17} aria-hidden="true" />Weekly Outreach Capacity</div>
-          <div className="capacity-detail">
+          <div className="kpi-head-row">
+            <div className="kpi-label">Weekly Capacity</div>
+            <span className="kpi-icon-chip" aria-hidden="true"><CalendarRange size={15} /></span>
+          </div>
+          <div className="capacity-detail" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
             <div>
               <div className="kpi-value"><CountUp to={d.weekly_outreach_capacity} /></div>
               <div className="kpi-sub">{d.remaining_capacity} open slots remaining</div>
@@ -197,10 +235,15 @@ export const OverviewPage: React.FC<{ selectedWeek: string }> = ({ selectedWeek 
               {(topPtsQ.data?.items || []).map((pt, idx) => (
                 <tr key={pt.encounter_id} onClick={() => setSelectedEnc(pt.encounter_id)} style={{ cursor: "pointer" }}>
                   <td className="mono" style={{ fontWeight: 600 }}>#{idx + 1}</td>
-                  <td className="mono" style={{ color: "var(--steel)", fontWeight: 600 }}>{pt.encounter_id}<PatientPreview encounterId={pt.encounter_id} patientId={pt.patient_id} age={pt.age} sex={pt.sex} diagnosis={pt.primary_dx_norm} department={pt.department} risk={pt.calibrated_risk_score} /></td>
+                  <td className="mono" style={{ color: "var(--mint)", fontWeight: 600 }}>
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap" }}>
+                      {pt.encounter_id}
+                      <PatientPreview encounterId={pt.encounter_id} patientId={pt.patient_id} age={pt.age} sex={pt.sex} diagnosis={pt.primary_dx_norm} department={pt.department} risk={pt.calibrated_risk_score} />
+                    </span>
+                  </td>
                   <td>
-                    <div>{pt.age} yrs, {pt.sex} · {pt.department}</div>
-                    <div className="mono" style={{ fontSize: 11.5, color: "var(--ink-muted)" }}>Dx {pt.primary_dx_norm}</div>
+                    <div style={{ fontWeight: 500 }}>{shortDiagnosisLabel(pt.primary_dx_norm) || pt.department}</div>
+                    <div className="mono" style={{ fontSize: 11.5, color: "var(--ink-muted)" }}>{pt.primary_dx_norm} · {pt.age}y {pt.sex} · {pt.department}</div>
                   </td>
                   <td style={{ color: "var(--ink-secondary)" }}>{pt.primary_intervention}</td>
                   <td className="mono" style={{ fontWeight: 600, color: pt.calibrated_risk_score >= 0.25 ? "var(--danger)" : "var(--warn)" }}>
@@ -214,7 +257,7 @@ export const OverviewPage: React.FC<{ selectedWeek: string }> = ({ selectedWeek 
       </section>
 
       <div style={{ fontSize: 12, color: "var(--ink-muted)" }}>
-        {d.data_distinction_notice} · Note: 12% and 25% risk bands are prototype operational categories, not clinically validated thresholds.
+        {d.data_distinction_notice} · Calibrated probability bands (0–5%, 5–10%, 10–20%, 20–35%, 35%+) are operational display groupings, not clinically validated thresholds.
       </div>
 
       <PatientIntelligenceDrawer encounterId={selectedEnc} onClose={() => setSelectedEnc(null)} />

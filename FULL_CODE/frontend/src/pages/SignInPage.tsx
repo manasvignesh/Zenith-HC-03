@@ -1,7 +1,18 @@
-import { LiquidInterface } from "../components/reactbits/LiquidInterface";
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AlertTriangle, ArrowLeft, ArrowRight, KeyRound, ShieldCheck, Stethoscope, UserCheck, UsersRound, Pill, ClipboardPlus, Settings2 } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
+  ClipboardPlus,
+  KeyRound,
+  Pill,
+  Settings2,
+  ShieldCheck,
+  Stethoscope,
+  UserCheck,
+  UsersRound,
+} from "lucide-react";
 import { ApiError } from "../api/client";
 import { roleHomePath, useAuth } from "../context/AuthContext";
 import { BrandLogo } from "../components/VisualWidgets";
@@ -11,43 +22,49 @@ const STAFF_ROLES = [
     username: "registrar1",
     icon: ClipboardPlus,
     title: "Patient Registration Officer",
-    subtitle: "Meera · Patient intake, PDF extraction, CSV onboarding & enrollment codes only",
-    targetLabel: "Registration Desk",
+    person: "Meera",
+    subtitle: "PDF & CSV intake, multi-patient split & enrollment codes",
+    badge: "Intake",
   },
   {
     username: "coordinator",
     icon: UsersRound,
     title: "Care Coordinator",
-    subtitle: "Maya · Overview, P1/P2/P3 call list generation, staff workload & analytics",
-    targetLabel: "Operations Hub",
+    person: "Maya",
+    subtitle: "Overview, P1/P2/P3 call lists, workload & analytics",
+    badge: "Operations",
   },
   {
     username: "nurse1",
     icon: Stethoscope,
     title: "Ward Nurse / Outreach",
-    subtitle: "Nurse Priya · Follow-up call queue, worsening recovery tracker & +1 updates",
-    targetLabel: "Nurse Call Queue",
+    person: "Nurse Priya",
+    subtitle: "Call queue, worsening symptoms & 30-day outcomes",
+    badge: "Outreach",
   },
   {
     username: "pharmacist1",
     icon: Pill,
     title: "Hospital Pharmacist",
-    subtitle: "Dr. Arjun · Medication review care journey, proposals & patient profiles",
-    targetLabel: "Medication Queue",
+    person: "Dr. Arjun",
+    subtitle: "Medication reconciliation, care journey & profiles",
+    badge: "Pharmacy",
   },
   {
     username: "reviewer",
     icon: UserCheck,
     title: "Clinical Reviewer",
-    subtitle: "Dr. Rao · Approve worklists/agent proposals, fairness & audit verification",
-    targetLabel: "Reviewer Approvals",
+    person: "Dr. Rao",
+    subtitle: "Worklist & proposal approvals, fairness & audit log",
+    badge: "Approvals",
   },
   {
     username: "admin",
     icon: Settings2,
     title: "Hospital Administrator",
-    subtitle: "System Admin · Capacity config, +1 shadow retraining, audit & governance",
-    targetLabel: "Admin & Shadow ML",
+    person: "System Admin",
+    subtitle: "Capacity config, +1 shadow retraining & governance",
+    badge: "Admin",
   },
 ];
 
@@ -94,155 +111,200 @@ export const SignInPage: React.FC = () => {
       className="staff-login"
       style={{
         minHeight: "100vh",
-        padding: "32px 24px",
+        padding: "28px 24px",
         display: "flex",
         flexDirection: "column",
         justifyContent: "center",
-        color: "var(--soot)",
+        color: "#0f1d17",
       }}
     >
-      <LiquidInterface />
-      <div className="login-crowd" aria-hidden="true">
-        {[2, 18, 36, 50, 76, 28, 66, 92, 54, 15, 10, 46, 31, 87, 101, 3].map((cell, i) => (
-          <span key={cell} style={{
-            backgroundPosition: `${(cell % 15) * 100 / 14}% ${Math.floor(cell / 15) * 100 / 6}%`,
-            animationDelay: `${i * 45}ms`,
-          }} />
-        ))}
-      </div>
-      <div className="login-content" style={{ maxWidth: 1060, width: "100%", margin: "0 auto" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
-          <button type="button" className="btn btn-sm" onClick={() => navigate("/landing")}>
+      <div style={{ maxWidth: 980, width: "100%", margin: "0 auto" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 22 }}>
+          <button
+            type="button"
+            className="btn btn-sm"
+            style={{ background: "#ffffff", borderColor: "#d6dcd7", color: "#0f1d17" }}
+            onClick={() => navigate("/landing")}
+          >
             <ArrowLeft size={14} /> Back to Overview
           </button>
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
             <BrandLogo size={24} />
-            <span className="mono" style={{ fontWeight: 700, fontSize: 13, letterSpacing: "0.14em" }}>LUMERA</span>
+            <span style={{ fontWeight: 700, fontSize: 16, fontFamily: "var(--font-display)", letterSpacing: "-0.02em" }}>
+              Lumera
+            </span>
           </div>
         </div>
 
-        <div className="grid-2" style={{ gap: 24, alignItems: "stretch" }}>
-          {/* Left: Unified Credentials Sign-In */}
-          <div className="glass-panel credentials" style={{ padding: 28, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+        <div className="grid-2" style={{ gap: 22, alignItems: "start" }}>
+          {/* Left: Clean Credentials Card (no empty dead void) */}
+          <div className="glass-panel credentials" style={{ padding: 28, display: "flex", flexDirection: "column", gap: 20 }}>
             <div>
-              <div className="mono" style={{ fontSize: 10.5, fontWeight: 600, color: "var(--moss)", letterSpacing: "0.1em", marginBottom: 8 }}>
-                STAFF SIGN-IN
+              <div className="mono" style={{ fontSize: 10.5, fontWeight: 600, color: "#0f5247", letterSpacing: "0.1em", marginBottom: 8 }}>
+                CHANDRAPURI DISTRICT HOSPITAL
               </div>
-              <h1 className="font-display" style={{ margin: "0 0 8px", fontSize: 34, fontWeight: 600, lineHeight: 1.08 }}>
+              <h1 className="font-display" style={{ margin: "0 0 8px", fontSize: 30, fontWeight: 700, lineHeight: 1.08, letterSpacing: "-0.03em" }}>
                 Sign in to your clinical workspace.
               </h1>
-              <p style={{ margin: "0 0 22px", fontSize: 13.5, color: "var(--ink-secondary)", lineHeight: 1.55 }}>
-                Enter your staff username or select your role from the directory.
+              <p style={{ margin: 0, fontSize: 13.5, color: "#4b5952", lineHeight: 1.55 }}>
+                Select your role on the right to autofill your username, then enter your assigned password.
               </p>
-
-              <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-                <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                  <span style={{ fontSize: 12.5, fontWeight: 600 }}>Staff Username</span>
-                  <input
-                    className="input"
-                    id="login-user"
-                    type="text"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    placeholder="e.g. coordinator"
-                    required
-                    autoComplete="username"
-                  />
-                </label>
-
-                <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                  <span style={{ fontSize: 12.5, fontWeight: 600 }}>Password</span>
-                  <input
-                    ref={passwordInputRef}
-                    className="input"
-                    id="login-password"
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder={username ? `Enter assigned password for ${username}` : "Enter staff password"}
-                    required
-                    autoComplete="current-password"
-                  />
-                </label>
-
-                <button type="submit" className="btn btn-primary" disabled={loading} style={{ marginTop: 6, justifyContent: "center" }}>
-                  <KeyRound size={14} />
-                  <span>{loading ? "Authenticating..." : "Sign In"}</span>
-                </button>
-              </form>
-
-              {error && (
-                <div className="banner banner-danger" role="alert" style={{ marginTop: 16 }}>
-                  <AlertTriangle size={15} style={{ flexShrink: 0 }} />
-                  <div style={{ flex: 1 }}>
-                    <div>{error}</div>
-                    {backendDown && (
-                      <button
-                        type="button"
-                        className="btn btn-sm"
-                        style={{ marginTop: 8 }}
-                        onClick={() => {
-                          enterOfflineRole("coordinator");
-                          navigate("/dashboard");
-                        }}
-                      >
-                        Open Read-Only Offline Preview <ArrowRight size={13} />
-                      </button>
-                    )}
-                  </div>
-                </div>
-              )}
             </div>
 
-            <div className="glass-subtle" style={{ marginTop: 20, padding: "10px 14px", fontSize: 11.5, color: "var(--ink-muted)", display: "flex", gap: 8, alignItems: "center" }}>
-              <ShieldCheck size={15} style={{ color: "var(--moss)", flexShrink: 0 }} />
-              <span>Your hospital account controls which records and actions you can access.</span>
+            <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+              <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                <span style={{ fontSize: 12.5, fontWeight: 600, color: "#1f2e27" }}>Staff Username</span>
+                <input
+                  className="input"
+                  id="login-user"
+                  type="text"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder="e.g. coordinator"
+                  required
+                  autoComplete="username"
+                />
+              </label>
+
+              <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                <span style={{ fontSize: 12.5, fontWeight: 600, color: "#1f2e27" }}>Password</span>
+                <input
+                  ref={passwordInputRef}
+                  className="input"
+                  id="login-password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder={username ? `Enter assigned password for ${username}` : "Enter staff password"}
+                  required
+                  autoComplete="current-password"
+                />
+              </label>
+
+              <button type="submit" className="btn btn-primary" disabled={loading} style={{ marginTop: 4, justifyContent: "center" }}>
+                <KeyRound size={15} />
+                <span>{loading ? "Authenticating..." : "Sign In"}</span>
+              </button>
+            </form>
+
+            {error && (
+              <div className="banner banner-danger" role="alert">
+                <AlertTriangle size={15} style={{ flexShrink: 0 }} />
+                <div style={{ flex: 1 }}>
+                  <div>{error}</div>
+                  {backendDown && (
+                    <button
+                      type="button"
+                      className="btn btn-sm"
+                      style={{ marginTop: 8 }}
+                      onClick={() => {
+                        enterOfflineRole("coordinator");
+                        navigate("/dashboard");
+                      }}
+                    >
+                      Open Read-Only Offline Preview <ArrowRight size={13} />
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+
+            <div
+              style={{
+                padding: "10px 12px",
+                borderRadius: 10,
+                background: "#f2f6f4",
+                border: "1px solid #d9e5e0",
+                fontSize: 11.5,
+                color: "#3f4e47",
+                display: "flex",
+                gap: 8,
+                alignItems: "center",
+              }}
+            >
+              <ShieldCheck size={15} style={{ color: "#0f5247", flexShrink: 0 }} />
+              <span>Role-based access controls which patient records and approvals you see.</span>
             </div>
           </div>
 
-          {/* Right: Prototype Demo Role Selector */}
-          <div className="glass-panel role-directory" style={{ padding: 28 }}>
-            <div className="mono" style={{ fontSize: 10.5, fontWeight: 600, color: "var(--ink-muted)", letterSpacing: "0.1em", marginBottom: 8 }}>
-              SELECT A ROLE TO FILL YOUR USERNAME
+          {/* Right: Sleek Hairline-Divided Role Directory (zero card-in-card clutter) */}
+          <div className="glass-panel role-directory" style={{ overflow: "hidden" }}>
+            <div style={{ padding: "20px 22px 14px", borderBottom: "1px solid #e6eae6" }}>
+              <div className="mono" style={{ fontSize: 10, fontWeight: 600, color: "#64736b", letterSpacing: "0.1em", marginBottom: 4 }}>
+                STAFF DIRECTORY
+              </div>
+              <h2 style={{ margin: 0, fontSize: 17, fontWeight: 650, fontFamily: "var(--font-display)" }}>
+                Select a Role Workspace
+              </h2>
             </div>
-            <h2 style={{ margin: "0 0 6px", fontSize: 18, fontWeight: 600 }}>Role-Specific Workspaces</h2>
-            <p style={{ margin: "0 0 16px", fontSize: 12.5, color: "var(--ink-secondary)" }}>
-              Use the password assigned to your hospital account.
-            </p>
 
-            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              {STAFF_ROLES.map((r) => (
-                <button
-                  key={r.username}
-                  type="button"
-                  disabled={loading}
-                  onClick={() => handleSelectRole(r.username)}
-                  className="glass-subtle role-card"
-                  aria-pressed={username === r.username}
-                  style={{
-                    padding: "12px 14px",
-                    textAlign: "left",
-                    cursor: "pointer",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: 12,
-                    border: username === r.username ? "1.5px solid var(--moss)" : "1px solid var(--hairline)",
-                    transition: "transform 0.15s ease, border-color 0.15s ease",
-                  }}
-                >
-                  <div style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
-                    <r.icon size={18} aria-hidden="true" />
-                    <div>
-                      <div style={{ fontSize: 13.5, fontWeight: 600, color: "var(--soot)" }}>{r.title}</div>
-                      <div style={{ fontSize: 11.5, color: "var(--ink-muted)", marginTop: 2 }}>{r.subtitle}</div>
+            <div style={{ display: "flex", flexDirection: "column" }}>
+              {STAFF_ROLES.map((r, idx) => {
+                const active = username === r.username;
+                return (
+                  <button
+                    key={r.username}
+                    type="button"
+                    disabled={loading}
+                    onClick={() => handleSelectRole(r.username)}
+                    aria-pressed={active}
+                    style={{
+                      width: "100%",
+                      padding: "13px 20px",
+                      textAlign: "left",
+                      cursor: "pointer",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: 12,
+                      background: active ? "#edf5f2" : "#ffffff",
+                      border: "none",
+                      borderLeft: active ? "3px solid #0f5247" : "3px solid transparent",
+                      borderBottom: idx < STAFF_ROLES.length - 1 ? "1px solid #eef1ee" : "none",
+                      transition: "background 0.14s ease",
+                    }}
+                  >
+                    <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
+                      <span
+                        style={{
+                          width: 34,
+                          height: 34,
+                          borderRadius: 9,
+                          background: active ? "#0f5247" : "#f2f4f2",
+                          color: active ? "#ffffff" : "#0f5247",
+                          display: "grid",
+                          placeItems: "center",
+                          flexShrink: 0,
+                        }}
+                      >
+                        <r.icon size={16} aria-hidden="true" />
+                      </span>
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontSize: 13.5, fontWeight: 600, color: "#0f1d17" }}>
+                          {r.title} <span style={{ fontWeight: 400, color: "#64736b" }}>· {r.person}</span>
+                        </div>
+                        <div style={{ fontSize: 11.5, color: "#5d6c64", marginTop: 2 }}>{r.subtitle}</div>
+                      </div>
                     </div>
-                  </div>
-                  <span className="badge badge-neutral mono" style={{ fontSize: 10, flexShrink: 0 }}>
-                    {r.targetLabel} <ArrowRight size={11} />
-                  </span>
-                </button>
-              ))}
+                    <span
+                      className="mono"
+                      style={{
+                        fontSize: 10.5,
+                        fontWeight: 600,
+                        color: active ? "#0f5247" : "#64736b",
+                        background: active ? "#ffffff" : "#f4f6f4",
+                        border: `1px solid ${active ? "#bdd6cd" : "#e1e5e1"}`,
+                        padding: "4px 8px",
+                        borderRadius: 6,
+                        flexShrink: 0,
+                        whiteSpace: "nowrap",
+                      }}
+                    >
+                      {r.badge}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>

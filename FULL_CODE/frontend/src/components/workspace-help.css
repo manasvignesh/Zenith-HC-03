@@ -1,33 +1,104 @@
 .workspace-help {
-  position: fixed; z-index: 45; bottom: max(18px, env(safe-area-inset-bottom)); right: 18px;
-  display: grid; justify-items: end; gap: 10px; font-size: 13px;
+  position: fixed;
+  z-index: 42;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  right: 16px;
+  display: grid;
+  justify-items: end;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--ink);
 }
-.app-shell .workspace-help-toggle.btn {
-  background: var(--hero-oat); border-color: #a98e50; color: var(--hero-ink);
-  box-shadow: 0 3px 0 #a98e50, 0 7px 16px #24180724;
+.workspace-help button { cursor: pointer; font: inherit; }
+.workspace-help button:disabled { cursor: default; opacity: .6; }
+.workspace-help .workspace-help-toggle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: #2447ba;
+  color: white;
+  border-radius: 28px;
+  padding: 5px 17px 5px 6px;
+  border: 2px solid #ffffffcc;
+  box-shadow: 0 6px 18px #183e9938, inset 0 -3px 0 #13287855;
+  font-weight: 700;
 }
+.guide-face { flex: none; }
 .workspace-help-panel {
-  width: min(385px, calc(100vw - 36px)); max-height: min(590px, calc(100dvh - 94px));
-  display: grid; grid-template-rows: auto minmax(100px, 1fr) auto;
-  border: 1px solid var(--line); border-radius: 22px; background: var(--surface);
-  overflow: hidden; box-shadow: var(--shadow-elevated);
+  width: min(388px, calc(100vw - 32px));
+  max-height: min(550px, calc(100dvh - 106px - env(safe-area-inset-bottom)));
+  display: grid;
+  grid-template-rows: auto minmax(0,1fr) auto;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--surface);
+  overflow: hidden;
+  box-shadow: 0 16px 55px #172f6338;
 }
 .workspace-help-panel header {
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: start;
-  border-bottom: 1px solid var(--line); padding: 14px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 16px 12px;
+  background: linear-gradient(110deg,#183586,#2958bd);
+  color: white;
 }
-.workspace-help-icon { display: grid; place-items: center; border-radius: 13px; width: 38px; height: 38px; color: var(--hero-ink); background: var(--hero-peach); }
-.workspace-help-panel h2 { margin: 0; font: 700 20px/1.2 var(--font-display); }
-.workspace-help-panel p { margin: 4px 0; line-height: 1.55; }
-.workspace-help-panel header p { font-size: 11px; color: var(--secondary); }
+.workspace-help-panel header div { flex: 1; }
+.workspace-help-panel header h2 { color: white; }
+.workspace-help .workspace-help-panel header p { color: #e0edff; }
+.app-shell .workspace-help-panel header button {
+  background: #ffffff19;
+  border: none;
+  border-radius: 50%;
+  color: white;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+}
+.workspace-help-transcript { overscroll-behavior: contain; }
+.workspace-help-transcript h3 { margin: 4px 0 16px; font-size: 16px; }
+.workspace-help-starters button, .workspace-help .guide-link {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  border: none;
+  padding: 12px;
+  border-radius: 12px;
+  font-weight: 650;
+  color: #173160;
+  background: #dfeaff;
+}
+.workspace-help-starters button:nth-child(2) { background: #ffe5cf; }
+.workspace-help-starters button:nth-child(3) { background: #cff4ec; }
+.workspace-help-starters button:nth-child(4) { background: #ffefb9; }
+.workspace-help-starters button:hover, .workspace-help .guide-link:hover { box-shadow: inset 0 0 0 2px #4666cc; }
+.workspace-help [role="alert"] button { background: transparent; color: var(--mint); text-decoration: underline; border: none; }
+.workspace-help-panel .workspace-help-exchange { min-width: 0; grid-template-columns: minmax(0,1fr); }
+@media (max-width: 680px), (max-height: 560px) {
+  .workspace-help .workspace-help-toggle { padding: 4px; }
+  .workspace-help-toggle span { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .workspace-help-toggle, .guide-face { transition: transform .22s cubic-bezier(.2,.8,.35,1.5); }
+  .workspace-help-toggle:hover .guide-face { transform: rotate(-12deg) scale(1.12); }
+  .workspace-help-toggle:active { transform: scale(.94); }
+  .workspace-help-panel { transform-origin: right bottom; animation: guide-in .19s ease-out; }
+  @keyframes guide-in { from { opacity: 0; transform: translateY(8px) scale(.96); } }
+}
+.workspace-help-panel h2 { margin: 0; font: 700 18px/1.2 var(--font-display); }
+.workspace-help-panel p { margin: 4px 0; line-height: 1.5; }
+.workspace-help-panel header p { font-size: 11.5px; color: var(--secondary); }
 .workspace-help-panel header button { padding: 7px; }
 .workspace-help-transcript { overflow: auto; padding: 14px; }
 .workspace-help-starters { display: grid; gap: 8px; justify-items: start; }
 .workspace-help-exchange { display: grid; gap: 4px; margin-bottom: 14px; }
-.workspace-help-panel .workspace-help-question { justify-self: end; padding: 7px 11px; background: var(--selected); border-radius: 13px; }
+.workspace-help-panel .workspace-help-question { justify-self: end; padding: 7px 11px; background: var(--selected); border-radius: 10px; }
 .workspace-help-answer { white-space: pre-line; }
-.workspace-help-panel :is(p,summary) { overflow-wrap: anywhere; }
-.workspace-help-panel details { border: 1px solid var(--line); border-radius: 10px; padding: 5px 8px; }
+.workspace-help-panel :is(p, summary) { overflow-wrap: anywhere; }
+.workspace-help-panel details { border: 1px solid var(--line); border-radius: 9px; padding: 5px 8px; }
 .workspace-help-panel summary { color: var(--mint); cursor: pointer; }
 .workspace-help-loading { color: var(--secondary); }
 .workspace-help-panel form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); }

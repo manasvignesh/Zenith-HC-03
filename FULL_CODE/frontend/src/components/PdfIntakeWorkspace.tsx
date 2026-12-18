@@ -129,8 +129,15 @@ export const PdfIntakeWorkspace: React.FC<PdfIntakeWorkspaceProps> = ({
   const [pdfPreviewUrl, setPdfPreviewUrl] = useState<string | null>(null);
   const [previewNote, setPreviewNote] = useState<string>("");
   const [targetDischargeDate, setTargetDischargeDate] = useState<string>(selectedWeek || "2025-12-22");
+  const [dateManuallySet, setDateManuallySet] = useState<boolean>(false);
   const [assignToSelectedDate, setAssignToSelectedDate] = useState<boolean>(true);
   const [lastSyncedInfo, setLastSyncedInfo] = useState<{ count: number; week: string; encounters: string[] } | null>(null);
+
+  useEffect(() => {
+    if (selectedWeek && !dateManuallySet) {
+      setTargetDischargeDate(selectedWeek);
+    }
+  }, [selectedWeek, dateManuallySet]);
 
   // Per-draft edits, conflict resolutions, identity flags, and confirmed ML results
   const [editsByDraft, setEditsByDraft] = useState<Record<string, Record<string, string>>>({});
@@ -487,7 +494,10 @@ export const PdfIntakeWorkspace: React.FC<PdfIntakeWorkspaceProps> = ({
               className="input mono"
               style={{ width: 165, padding: "4px 8px", fontSize: 12.5 }}
               value={targetDischargeDate}
-              onChange={(e) => setTargetDischargeDate(e.target.value)}
+              onChange={(e) => {
+                setDateManuallySet(true);
+                setTargetDischargeDate(e.target.value);
+              }}
               aria-label="PDF Target Discharge Date"
             />
           </label>
@@ -535,14 +545,45 @@ export const PdfIntakeWorkspace: React.FC<PdfIntakeWorkspaceProps> = ({
         )}
 
         <label className={`pdf-target ${extractMut.isPending ? "is-processing" : ""}`} style={{ cursor: extractMut.isPending ? "wait" : "pointer" }}>
-          <Upload size={24} aria-hidden="true" />
-          <div style={{ fontSize: 13.5, fontWeight: 600 }}>
+          <span
+            style={{
+              width: 48,
+              height: 48,
+              borderRadius: 12,
+              background: "#eaf3f0",
+              color: "#0f5247",
+              display: "grid",
+              placeItems: "center",
+              marginBottom: 12,
+            }}
+          >
+            <Upload size={22} aria-hidden="true" />
+          </span>
+          <div style={{ fontSize: 15, fontWeight: 650, color: "var(--ink)" }}>
             {extractMut.isPending
               ? `Extracting & categorizing ${stagedFiles.length} PDF document(s)...`
-              : "Click or drop synthetic medical PDFs (up to 25 files / 50 MB)"}
+              : "Click or drop synthetic medical PDFs"}
           </div>
-          <div style={{ fontSize: 11.5, color: "var(--ink-muted)", marginTop: 4 }}>
-            Groups multi-document patients automatically · Detects mixed-patient PDFs · Never fabricates missing fields
+          <div style={{ fontSize: 12.5, color: "var(--ink-muted)", marginTop: 4 }}>
+            Up to 25 files / 50 MB · Auto-separates multi-patient bundles · Preserves page provenance
+          </div>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "center", marginTop: 14 }}>
+            {["Multi-Patient PDFs", "Discharge Summaries", "Lab & Rx Sheets", "Zero Fabrication"].map((tag) => (
+              <span
+                key={tag}
+                style={{
+                  fontSize: 11,
+                  fontWeight: 600,
+                  padding: "4px 9px",
+                  borderRadius: 6,
+                  background: "var(--surface)",
+                  border: "1px solid var(--line)",
+                  color: "var(--secondary)",
+                }}
+              >
+                {tag}
+              </span>
+            ))}
           </div>
           <input
             type="file"
@@ -553,6 +594,24 @@ export const PdfIntakeWorkspace: React.FC<PdfIntakeWorkspaceProps> = ({
             onChange={(e) => handleFilePick(e.target.files)}
           />
         </label>
+
+        {!batchResult && (
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 10, paddingTop: 4 }}>
+            {[
+              { step: "1", title: "Pick target week", desc: "Matches the Discharge week selector or keeps each PDF's own date." },
+              { step: "2", title: "Extract & review", desc: "Inspect parsed diagnoses, labs, meds, and source PDF pages side by side." },
+              { step: "3", title: "Sync to Call List", desc: "Scores confirmed records with h3_prod_v1.1.0 and refreshes P1/P2/P3." },
+            ].map((it) => (
+              <div key={it.step} className="glass-subtle" style={{ padding: "12px 14px", borderRadius: 10, border: "1px solid var(--line)" }}>
+                <div className="mono" style={{ fontSize: 10.5, fontWeight: 700, color: "var(--mint)", marginBottom: 4 }}>
+                  STEP {it.step}
+                </div>
+                <div style={{ fontSize: 13, fontWeight: 650, color: "var(--ink)" }}>{it.title}</div>
+                <div style={{ fontSize: 11.5, color: "var(--ink-muted)", marginTop: 3, lineHeight: 1.45 }}>{it.desc}</div>
+              </div>
+            ))}
+          </div>
+        )}
 
         {batchResult && (
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>

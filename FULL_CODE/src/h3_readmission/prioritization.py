@@ -143,9 +143,9 @@ def build_operational_weekly_call_list(
     p1_include_esc = bool(tier_cfg.get("p1_include_escalations", True))
 
     selected_items = candidates[: max(0, capacity)]
-    waitlist_items = candidates[max(0, capacity) : max(0, capacity) + max(0, waitlist_size)]
-    p3_total_count = max(0, len(candidates) - len(selected_items))
-    p3_review_count = sum(1 for item in candidates[len(selected_items) :] if item["esc"])
+    overflow = candidates[len(selected_items) :]
+    p3_total_count = len(overflow)
+    p3_review_count = sum(1 for item in overflow if item["esc"])
     p1_rank_cutoff = max(1, int(round(len(selected_items) * p1_share))) if selected_items else 0
 
     def _assign_entry(item: dict[str, Any], rank: int, track_load: bool) -> OperationalCallEntry:
@@ -241,7 +241,11 @@ def build_operational_weekly_call_list(
         )
 
     selected = [_assign_entry(it, idx + 1, track_load=True) for idx, it in enumerate(selected_items)]
-    waitlist = [_assign_entry(it, idx + 1 + len(selected), track_load=False) for idx, it in enumerate(waitlist_items)]
+    waitlist = [
+        _assign_entry(item, len(selected) + offset + 1, track_load=False)
+        for offset, item in enumerate(overflow)
+        if offset < waitlist_size or item["esc"]
+    ]
     p1_count = sum(1 for s in selected if s.call_tier == "P1")
     p2_count = sum(1 for s in selected if s.call_tier == "P2")
 
